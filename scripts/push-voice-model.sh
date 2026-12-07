@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Put the speech models on a connected device or emulator without going through the download in
-# the app's settings: copies the files fetched by `scripts/fetch-voice-assets.sh --models` into
-# the private storage of an installed DEBUG build and marks them as installed, exactly as
+# Put the optional speech models on a connected device or emulator without going through the
+# download in the app's settings: copies the files fetched by `scripts/fetch-voice-assets.sh`
+# into the private storage of an installed DEBUG build and marks them as installed, exactly as
 # VoiceModels.kt would after a download. A model that is already installed is left alone.
+# (The standard model is part of the APK and needs no push.)
 #
 #   scripts/push-voice-model.sh [--refiner | --tuned] [package]
 #
-#   --refiner   also the large model (FireRedASR2 AED, 1.2 GB); without it only the standard
-#               model (SenseVoice Small), which voice input cannot do without
-#   --tuned     also the fine-tuned SenseVoice Small (240 MB), which the app then recognizes with
+#   --refiner   the large model (FireRedASR2 AED, 1.2 GB) that re-checks dictated text
+#   --tuned     the fine-tuned SenseVoice Small (240 MB), which the app then recognizes with
 #   package     default: package of the newest debug APK
 set -euo pipefail
 
@@ -27,8 +27,9 @@ if [[ -z $pkg ]]; then
     pkg=$("$BUILD_TOOLS/aapt2" dump packagename "$apk")
 fi
 
-./scripts/fetch-voice-assets.sh "$($refiner && echo --refiner || echo --models)" >/dev/null
+if $refiner; then ./scripts/fetch-voice-assets.sh --refiner >/dev/null; fi
 $tuned && ./scripts/fetch-voice-assets.sh --tuned >/dev/null
+[[ $refiner == true || $tuned == true ]] || { echo "nothing to push: pass --refiner or --tuned" >&2; exit 0; }
 
 # push <model id> <file>...      keep in sync with VoiceModels.kt
 push() {
@@ -57,7 +58,6 @@ push() {
 
 # the app reads what is installed once per process
 adb shell am force-stop "$pkg"
-push sense-voice-small-int8 model.int8.onnx tokens.txt
 if $refiner; then
     push fire-red-asr2-aed-int8 encoder.int8.onnx decoder.int8.onnx tokens.txt
 fi

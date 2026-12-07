@@ -351,6 +351,7 @@
     <string name="voice_dictation">聽寫</string>
     <string name="voice_model_standard">標準</string>
     <string name="voice_model_standard_summary">語音輸入必需。邊說邊出字，自帶標點和數字格式。</string>
+    <string name="voice_model_builtin_summary">應用程式內建，無需下載（%s）。</string>
     <string name="voice_model_accurate">高精度</string>
     <string name="voice_model_accurate_summary">每句話上屏後再複核一遍，原地修正聽錯的字詞，錯誤大約減半。語音輸入時約佔用 1.5 GB 記憶體。</string>
     <string name="voice_model_tuned">微調版（範例）</string>

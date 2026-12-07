@@ -44,8 +44,8 @@ https://github.com/user-attachments/assets/06ef0cf0-4aa2-4f6f-9a6b-575425f939cb
 
 1. **Install.** Get the APK from [Releases](https://github.com/Lewin671/local-voice-ime/releases/latest),
    open it, and follow the setup screen to enable and select the keyboard.
-2. **Download the speech model.** In *Settings → Voice input*, download the standard model
-   (240 MB, once) and allow the microphone when asked.
+2. **Allow the microphone.** The speech model is already in the APK; *Settings → Voice
+   input* offers optional models.
 3. **Hold the space bar and talk.** Release to insert the text; slide up to cancel. Or tap the
    microphone in the toolbar and keep talking, hands-free.
 
@@ -76,9 +76,9 @@ in the app. Later versions install from *Settings → App update*, when you ask 
 
 ## Speech models
 
-The app comes without a speech model, which keeps the APK small. Voice input works once the
-standard model has been downloaded in *Settings → Voice input* (240 MB, once); the microphone
-button leads there until then. A second, larger model is optional:
+The standard speech model (SenseVoice Small, 240 MB) is part of the APK, so voice input
+works right after installing. Larger models are optional downloads in *Settings → Voice
+input*:
 
 | | Standard model | With the high-accuracy model |
 |---|---|---|

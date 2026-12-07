@@ -25,9 +25,10 @@ import java.util.concurrent.TimeUnit
 /**
  * Process-wide holder of the on-device speech recognizer.
  *
- * Everything runs locally: the model is read from the app's private storage, where the user
- * downloaded it to (see [VoiceModels]), and neither audio nor text leaves the device (the app's
- * only network use is downloading a model, see `docs/PRIVACY.md`).
+ * Everything runs locally: the built-in model is read straight from the APK's assets, an
+ * optionally downloaded model (the fine-tuned one) from the app's private storage, and neither
+ * audio nor text leaves the device (the app's only network use is downloading an optional
+ * model, see `docs/PRIVACY.md`).
  *
  * All native calls are confined to a single thread; the recognizer is loaded lazily on first use
  * and freed again after a few idle minutes, as it takes ~250 MB of memory.
@@ -44,9 +45,12 @@ object VoiceEngine {
 
     private val preferTuned by AppPrefs.getInstance().voiceInput.voiceTuned
 
-    /** The model to recognize with now: see [VoiceModels.recognition]. */
+    /**
+     * The model to recognize with now: the fine-tuned one when it is installed and wanted,
+     * else the built-in one, which is always there (see [VoiceModels.recognition]).
+     */
     private fun model(context: Context) = VoiceModels.recognition(
-        VoiceModels.SenseVoice.takeIf { VoiceModels.isInstalled(context, it) },
+        VoiceModels.SenseVoice,
         VoiceModels.tuned(context).versions.value.current.model.takeIf { VoiceModels.isInstalled(context, it) },
         preferTuned
     )
@@ -91,8 +95,8 @@ object VoiceEngine {
     /** Whether the model is in memory; if not, the next session has to wait for [ensureLoaded]. */
     val isLoaded get() = recognizer != null
 
-    /** Whether a speech model has been downloaded; there is no voice input without one. */
-    fun isAvailable(context: Context) = model(context) != null
+    /** A speech model is always available: the built-in one ships with the APK. */
+    fun isAvailable(context: Context) = true
 
     private val numThreads: Int
         get() = if (Runtime.getRuntime().availableProcessors() >= 8) 4 else 2
@@ -108,27 +112,31 @@ object VoiceEngine {
     // must be called on the engine thread
     private fun load(context: Context) {
         touch()
-        val model = checkNotNull(model(context)) { "The speech model is not installed" }
+        val model = model(context)
         if (recognizer != null && loaded?.id == model.id) return
         // the user chose the other model since, or it was updated
         releaseNow()
         val t0 = SystemClock.elapsedRealtime()
         val dir = VoiceModels.dir(context, model)
+        // a bundled model is read straight out of the APK (the .onnx suffix is uncompressed);
+        // a downloaded one is read from the app's private storage
+        val assets = model.assetDir?.let { context.applicationContext.assets }
+        fun path(name: String) = model.assetDir?.let { "$it/$name" } ?: File(dir, name).path
         val config = OfflineRecognizerConfig(
             modelConfig = OfflineModelConfig(
                 senseVoice = OfflineSenseVoiceModelConfig(
-                    model = File(dir, "model.int8.onnx").path,
+                    model = path("model.int8.onnx"),
                     // auto-detect, so that Mandarin, English and code-switching all work
                     language = "auto",
                     // spoken numbers -> digits, and punctuation
                     useInverseTextNormalization = true
                 ),
-                tokens = File(dir, "tokens.txt").path,
+                tokens = path("tokens.txt"),
                 numThreads = numThreads,
                 provider = "cpu"
             )
         )
-        recognizer = OfflineRecognizer(null, config)
+        recognizer = OfflineRecognizer(assets, config)
         loaded = model
         Timber.i("Voice recognizer ${model.id} loaded in ${SystemClock.elapsedRealtime() - t0} ms")
     }

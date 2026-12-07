@@ -4,13 +4,15 @@
 
 Recognition is done by **SenseVoice Small**. **FireRedASR2 AED int8** (1.2 GB) is optional and
 works as a second stage that re-checks every utterance; see "Refinement" further down for why
-and how well that works. Neither is part of the APK: the app downloads them
-(*Settings → Voice input*, see [Downloadable models](#downloadable-models)), and without the
-first there is no voice input.
+and how well that works. The recognition model is part of the APK, so voice input works right
+after installing; the optional ones are downloaded by the app (*Settings → Voice input*, see
+[Downloadable models](#downloadable-models)).
 
 | Role | Model | Size | Where it comes from |
 |---|---|---|---|
-| Recognition | SenseVoice Small, int8 (`sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17`) | 240 MB | downloaded by the app |
+| Recognition | SenseVoice Small, int8 (`sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17`) | 240 MB | in the APK |
+| Voice activity detection | Silero VAD v5 | 2 MB | in the APK; [sherpa-onnx asr-models](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) |
+| Runtime | sherpa-onnx 1.13.8 (onnxruntime), CPU | ~20 MB (arm64) | in the APK; [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases) |
 | Voice activity detection | Silero VAD v5 | 2 MB | in the APK; [sherpa-onnx asr-models](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) |
 | Runtime | sherpa-onnx 1.13.8 (onnxruntime), CPU | ~20 MB (arm64) | in the APK; [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases) |
 

@@ -97,8 +97,8 @@ denied; only the downloads and the update check do not.
 
 Until version 0.3 the app did not hold the `INTERNET` permission and the high-accuracy model
 came inside a separate 1.4 GB APK, which was too large to install on some phones. Since 0.4 there is one
-APK and that model is a download. Up to 0.4.1 the standard model was still part of the APK
-(about 300 MB); since then it is a download as well, for the same reason. Up to 0.6.2 the
+APK and that model is a download. In this fork the standard model is part of the APK again,
+so that voice input works right after installing. Up to 0.6.2 the
 network was used for speech models only; updating from inside the app, on request, came after
 that, because the app is installed from a file and no store keeps it up to date. Up to the
 same version audio was never written to storage; keeping recordings, on request, came after it,

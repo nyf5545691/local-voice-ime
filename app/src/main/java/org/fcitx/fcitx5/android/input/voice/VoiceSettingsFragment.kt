@@ -52,12 +52,6 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
 
     private val entries = listOf(
         Entry(
-            { VoiceModels.SenseVoice },
-            R.string.voice_model_standard, R.string.voice_model_standard_summary,
-            R.string.voice_model_standard_delete_title, R.string.voice_model_standard_delete_message,
-            { VoiceEngine.uninstall(it, VoiceModels.SenseVoice) }
-        ),
-        Entry(
             { VoiceModels.tuned(it).versions.value.current.model },
             R.string.voice_model_tuned, R.string.voice_model_tuned_summary,
             R.string.voice_model_tuned_delete_title, R.string.voice_model_delete_message,
@@ -71,8 +65,8 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
         )
     )
 
-    private val standardEntry get() = entries[0]
-    private val tunedEntry get() = entries[1]
+    private val tunedEntry get() = entries[0]
+    private val accurateEntry get() = entries[1]
 
     private lateinit var rows: List<VoiceModelPreference>
 
@@ -176,6 +170,14 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
         })
         screen.addCategory(R.string.voice_models) {
             isIconSpaceReserved = false
+            // the standard model is part of the APK; it is shown, not managed
+            addPreference(Preference(ctx).apply {
+                setup(
+                    getString(R.string.voice_model_standard),
+                    getString(R.string.voice_model_builtin_summary, size(VoiceModels.SenseVoice.size))
+                )
+                isSelectable = false
+            })
             rows = entries.map { entry ->
                 VoiceModelPreference(ctx, entry.model(ctx)).apply {
                     setTitle(entry.title)
@@ -245,7 +247,8 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
             viewLifecycleOwner.lifecycleScope.launch {
                 VoiceModels.state(ctx, entry.model(ctx)).collect {
                     row.state = it
-                    if (entry !== standardEntry) refine.isEnabled = it == State.Installed
+                    // the refinement switch only makes sense with its model on the device
+                    if (entry === accurateEntry) refine.isEnabled = it == State.Installed
                 }
             }
         }
@@ -332,20 +335,6 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
             .show()
     }
 
-    /** What deleting a recognition model does depends on whether the other one is there. */
-    private fun deleteMessage(context: Context, entry: Entry): Int {
-        fun installed(model: VoiceModel) = VoiceModels.isInstalled(context, model)
-        return when (entry) {
-            standardEntry ->
-                if (installed(tunedEntry.model(context))) R.string.voice_model_standard_delete_message_tuned
-                else entry.deleteMessage
-            tunedEntry ->
-                if (installed(VoiceModels.SenseVoice)) entry.deleteMessage
-                else R.string.voice_model_standard_delete_message
-            else -> entry.deleteMessage
-        }
-    }
-
     private fun confirmDelete(entry: Entry) {
         val ctx = requireContext().applicationContext
         val model = entry.model(ctx)
@@ -356,7 +345,7 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
         }
         AlertDialog.Builder(requireContext())
             .setTitle(entry.deleteTitle)
-            .setMessage(getString(deleteMessage(ctx, entry), size(onDevice)))
+            .setMessage(getString(entry.deleteMessage, size(onDevice)))
             .setPositiveButton(R.string.delete) { _, _ ->
                 // not tied to this screen: it must finish even if the user leaves
                 FcitxApplication.getInstance().coroutineScope.launch { entry.uninstall(ctx) }

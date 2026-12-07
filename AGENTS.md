@@ -14,8 +14,9 @@ humans just as well. `CLAUDE.md` is a symlink to this file.
   running the SenseVoice Small model on the phone's CPU. A larger model (FireRedASR2) that
   re-checks dictated text is optional, as is a SenseVoice Small fine-tuned on one person's
   dictation ([sensevoice-finetune](https://github.com/Lewin671/sensevoice-finetune)), offered
-  as an example and updated from that repository's releases. No model is part of the APK: the
-  user downloads them inside the app, the first one before voice input can be used at all.
+  as an example and updated from that repository's releases. The standard model is part of the
+  APK (voice input works right after installing); the optional ones are downloaded inside the
+  app.
 
 ## Non-negotiable rules
 
@@ -61,7 +62,7 @@ humans just as well. `CLAUDE.md` is a symlink to this file.
 | `app/src/debug/` | Debug-only test hooks (`TestInputActivity`) |
 | `app/src/test/` | JVM unit tests |
 | `lib/`, `plugin/`, `codegen/`, `build-logic/` | Upstream native libraries, plugins and build logic; rarely touched |
-| `voice/` | Git-ignored: `libs/sherpa-onnx.aar`, `assets/voice/` (bundled: only the voice activity detection model), `models/` (the speech models the app downloads, for tests and benchmarks) |
+| `voice/` | Git-ignored: `libs/sherpa-onnx.aar`, `assets/voice/` (bundled: the voice activity detection model and the SenseVoice recognition model), `models/` (the optional models the app downloads, for tests and benchmarks) |
 | `scripts/` | Setup, build, checks, end-to-end test, UI screenshots, model benchmark |
 | `docs/` | `ARCHITECTURE.md`, `TESTING.md`, `MODELS.md`, `PRIVACY.md`, `TRAINING_DATA.md` (recordings kept on request, and their export), `DIAGNOSTICS.md` (the journal of dictation sessions kept on request: every event, how to read an export), `design/` (design spec and mockup) |
 

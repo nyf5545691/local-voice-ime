@@ -64,8 +64,9 @@ android {
         noCompress += "onnx"
     }
 
-    // Speech models live outside of src/main/assets, because everything in there is
-    // listed in descriptor.json and copied to the app's data directory on first run.
+    // The voice assets live outside of src/main/assets, because everything in there is listed
+    // in descriptor.json and copied to the app's data directory on first run; the speech
+    // runtime and the bundled model are read straight from the APK instead.
     sourceSets {
         getByName("main") {
             assets.srcDir(voiceDir.resolve("assets"))
@@ -75,12 +76,13 @@ android {
 
 tasks.named("preBuild") {
     doFirst {
-        check(voiceRuntime.exists() && voiceDir.resolve("assets/voice/silero_vad.onnx").exists()) {
-            "The speech runtime is missing. Run ./scripts/fetch-voice-assets.sh first."
-        }
-        // speech models are downloaded by the app; one left here would be bundled into the APK
-        check(!voiceDir.resolve("assets/voice/sense-voice").exists()) {
-            "voice/assets holds a speech model. Run ./scripts/fetch-voice-assets.sh to move it away."
+        check(
+            voiceRuntime.exists() &&
+                voiceDir.resolve("assets/voice/silero_vad.onnx").exists() &&
+                voiceDir.resolve("assets/voice/sense-voice/model.int8.onnx").exists() &&
+                voiceDir.resolve("assets/voice/sense-voice/tokens.txt").exists()
+        ) {
+            "The speech runtime or the bundled recognition model is missing. Run ./scripts/fetch-voice-assets.sh first."
         }
     }
 }

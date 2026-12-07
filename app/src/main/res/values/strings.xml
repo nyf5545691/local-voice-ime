@@ -392,6 +392,7 @@
     <string name="voice_diagnostics_export_name" translatable="false">local-voice-ime-diagnostics-%s.txt</string>
     <string name="voice_model_standard">Standard</string>
     <string name="voice_model_standard_summary">Needed for voice input. Text appears while you speak, with punctuation and numbers.</string>
+    <string name="voice_model_builtin_summary">Part of the app, no download needed (%s).</string>
     <string name="voice_model_accurate">High accuracy</string>
     <string name="voice_model_accurate_summary">Re-checks each sentence after it is inserted and corrects wrong words in place: roughly half as many mistakes. Uses about 1.5 GB of memory while dictating.</string>
     <string name="voice_model_tuned">Fine-tuned (example)</string>

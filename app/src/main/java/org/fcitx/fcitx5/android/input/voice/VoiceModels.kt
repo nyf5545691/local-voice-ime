@@ -19,13 +19,18 @@ class VoiceModel(
     /** Shown to the user; a model name is not translated. */
     val name: String,
     /** Shown to the user as the place the download comes from. */
-    val host: String,
-    private val baseUrl: String,
-    val files: List<File>
+    val host: String = "",
+    private val baseUrl: String = "",
+    val files: List<File>,
+    /** Set for a model that ships in the APK: the assets directory its files are read from. */
+    val assetDir: String? = null
 ) {
     class File(val name: String, val size: Long, val sha256: String)
 
     val size = files.sumOf { it.size }
+
+    /** Whether this model is part of the APK rather than downloaded. */
+    val bundled get() = assetDir != null
 
     fun url(file: File) = URL("https://$host$baseUrl${file.name}")
 }
@@ -38,16 +43,16 @@ class VoiceModel(
 object VoiceModels {
 
     /**
-     * SenseVoice Small, int8: the model that turns speech into text ([VoiceEngine]); without it
-     * there is no voice input. The files are the ones in sherpa-onnx's release archive
-     * `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17` (same SHA-256), as mirrored on
-     * ModelScope.
+     * SenseVoice Small, int8: the model that turns speech into text ([VoiceEngine]); it is part
+     * of the APK, so voice input works right after installing. The files are the ones in
+     * sherpa-onnx's release archive
+     * `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17` (same SHA-256), fetched into
+     * [assetDir] by `scripts/fetch-voice-assets.sh`.
      */
     val SenseVoice = VoiceModel(
         id = "sense-voice-small-int8",
         name = "SenseVoice Small",
-        host = "www.modelscope.cn",
-        baseUrl = "/models/pengzhendong/sherpa-onnx-sense-voice-zh-en-ja-ko-yue/resolve/master/",
+        assetDir = "voice/sense-voice",
         files = listOf(
             VoiceModel.File(
                 "model.int8.onnx", 239233841,
@@ -108,16 +113,20 @@ object VoiceModels {
         )
     )
 
-    /** The models whose files are fixed in the app. */
-    val all = listOf(SenseVoice, SenseVoiceTuned.model(), FireRedAsr2)
+    /** The models the user can download; the built-in [SenseVoice] is not among them. */
+    val all = listOf(SenseVoiceTuned.model(), FireRedAsr2)
 
     /**
      * The model that turns speech into text: the fine-tuned one ([tuned], if it is installed)
-     * when it is wanted or all there is; else the standard one ([standard], if it is
-     * installed); null if neither is installed.
+     * when it is wanted; else the built-in one ([SenseVoice], which is always there).
      */
     fun recognition(standard: VoiceModel?, tuned: VoiceModel?, preferTuned: Boolean) =
         if (tuned != null && (preferTuned || standard == null)) tuned else standard
+
+    /** The same choice when the standard model is built in and therefore never absent. */
+    @JvmName("recognitionBuiltIn")
+    fun recognition(standard: VoiceModel, tuned: VoiceModel?, preferTuned: Boolean): VoiceModel =
+        if (tuned != null && preferTuned) tuned else standard
 
     enum class Error { Network, Storage, Content }
 
