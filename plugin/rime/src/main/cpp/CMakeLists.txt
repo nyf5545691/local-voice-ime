@@ -57,3 +57,42 @@ install(FILES
         DESTINATION "${FCITX_INSTALL_DATADIR}/rime-data"
         COMPONENT prebuilt-assets
         )
+
+# rime-frost (白霜拼音, GPL-3.0) — bundled dictionary set
+install(FILES
+        "rime-frost/rime_frost.schema.yaml"
+        "rime-frost/rime_frost.dict.yaml"
+        "rime-frost/melt_eng.dict.yaml"
+        "rime-frost/melt_eng.schema.yaml"
+        "rime-frost/melt_eng_algebra.yaml"
+        "rime-frost/melt_eng_algebra_common.yaml"
+        "rime-frost/custom_phrase.txt"
+        "rime-frost/symbols.yaml"
+        "rime-frost/symbols_v.yaml"
+        "rime-frost/punctuation.yaml"
+        "rime-frost/key_bindings.yaml"
+        "rime-frost/stroke.dict.yaml"
+        "rime-frost/stroke.schema.yaml"
+        "rime-frost/zh-moqi.gram"
+        DESTINATION "${FCITX_INSTALL_DATADIR}/rime-data"
+        COMPONENT prebuilt-assets
+        )
+file(GLOB RIME_FROST_CN "rime-frost/cn_dicts/*.dict.yaml")
+list(FILTER RIME_FROST_CN EXCLUDE REGEX "tencent\\.dict\\.yaml$") # disabled in rime_frost.dict.yaml, saves 11MB
+file(GLOB RIME_FROST_CN_CELL "rime-frost/cn_dicts_cell/*.dict.yaml")
+file(GLOB RIME_FROST_EN "rime-frost/en_dicts/*.dict.yaml" "rime-frost/en_dicts/*.txt")
+install(FILES ${RIME_FROST_CN}
+        DESTINATION "${FCITX_INSTALL_DATADIR}/rime-data/cn_dicts"
+        COMPONENT prebuilt-assets)
+install(FILES ${RIME_FROST_CN_CELL}
+        DESTINATION "${FCITX_INSTALL_DATADIR}/rime-data/cn_dicts_cell"
+        COMPONENT prebuilt-assets)
+install(FILES ${RIME_FROST_EN}
+        DESTINATION "${FCITX_INSTALL_DATADIR}/rime-data/en_dicts"
+        COMPONENT prebuilt-assets)
+install(DIRECTORY "rime-frost/lua"
+        DESTINATION "${FCITX_INSTALL_DATADIR}/rime-data"
+        COMPONENT prebuilt-assets)
+install(DIRECTORY "rime-frost/opencc"
+        DESTINATION "${FCITX_INSTALL_DATADIR}/rime-data"
+        COMPONENT prebuilt-assets)

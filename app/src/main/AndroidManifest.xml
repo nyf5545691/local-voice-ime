@@ -24,10 +24,13 @@
     <!-- Handing a downloaded update to Android's installer, which asks the user (update/AppUpdate.kt). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- remove intent queries merged from library manifest (namely Android-Image-Cropper) -->
-    <queries tools:node="removeAll" />
-
+    <!--
+        Single <queries> node: a node-level tools:node="removeAll" on a separate
+        <queries> element wipes out this app's own queries too under current AGP,
+        so library queries (Android-Image-Cropper) are pruned per-intent instead.
+    -->
     <queries>
+        <intent tools:node="removeAll" />
         <intent>
             <action android:name="${applicationId}.plugin.MANIFEST" />
         </intent>

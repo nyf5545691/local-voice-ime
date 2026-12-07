@@ -1,6 +1,9 @@
 pluginManagement {
     includeBuild("build-logic")
     repositories {
+        maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+        maven { url = uri("https://maven.aliyun.com/repository/google") }
+        maven { url = uri("https://maven.aliyun.com/repository/public") }
         gradlePluginPortal()
         google()
         mavenCentral()
@@ -11,6 +14,12 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // Aliyun mirrors first: services.gradle.org / repo.maven.apache.org are
+        // slow or unreachable from this build host (CN network). Order matters:
+        // the first hit wins, google() and mavenCentral() stay as fallbacks for
+        // anything the mirrors have not synced yet.
+        maven { url = uri("https://maven.aliyun.com/repository/google") }
+        maven { url = uri("https://maven.aliyun.com/repository/public") }
         google()
         mavenCentral()
     }
