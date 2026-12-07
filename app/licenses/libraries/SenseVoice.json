@@ -1,9 +1,12 @@
 {
     "uniqueId": "FunAudioLLM/SenseVoice",
     "artifactVersion": "SenseVoiceSmall (int8, 2024-07-17)",
-    "description": "SenseVoice Small speech recognition model by FunAudioLLM / Alibaba Group, converted to ONNX by the sherpa-onnx project. Not part of the app: downloaded on request in Settings → Voice input, as is the optional fine-tuned variant (https://github.com/Lewin671/sensevoice-finetune). Licensed under the FunASR Model Open Source License Agreement 1.1 (https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE)",
+    "description": "SenseVoice Small speech recognition model by FunAudioLLM / Alibaba Group, converted to ONNX by the sherpa-onnx project (files from the sherpa-onnx release archive, mirrored on ModelScope). Bundled into the APK since the voice-model bundling change, so voice input works right after installing. Model cards mark it Apache-2.0; the official repository's LICENSE file is MIT. An earlier model card version marked the FunASR Model Open Source License Agreement 1.1 (custom, non-open-source); the current permissive markings above were verified 2026-12-07/08.",
     "name": "SenseVoice Small (speech model)",
     "website": "https://github.com/FunAudioLLM/SenseVoice",
     "tag": "native",
-    "licenses": []
+    "licenses": [
+        "Apache-2.0",
+        "MIT"
+    ]
 }

@@ -70,11 +70,23 @@ android {
     sourceSets {
         getByName("main") {
             assets.srcDir(voiceDir.resolve("assets"))
+            // THIRD-PARTY-NOTICES.md, shown in the open-source licenses screen; a plain File
+            // because AGP rejects Providers here, and copyThirdPartyNotices below runs in
+            // preBuild, before the resources are merged
+            res.srcDir(layout.buildDirectory.dir("generated/third-party-notices/res").get().asFile)
         }
     }
 }
 
+// keep the bundled copy of the notices in sync with the repository root document
+val copyThirdPartyNotices = tasks.register<Copy>("copyThirdPartyNotices") {
+    from(rootProject.file("THIRD-PARTY-NOTICES.md"))
+    into(layout.buildDirectory.dir("generated/third-party-notices/res/raw"))
+    rename { "third_party_notices.md" }
+}
+
 tasks.named("preBuild") {
+    dependsOn(copyThirdPartyNotices)
     doFirst {
         check(
             voiceRuntime.exists() &&

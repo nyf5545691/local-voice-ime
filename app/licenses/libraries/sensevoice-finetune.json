@@ -1,0 +1,11 @@
+{
+    "uniqueId": "Lewin671/sensevoice-finetune",
+    "artifactVersion": "model-20261009",
+    "description": "Fine-tuned SenseVoice Small (int8, fine-tuned 2026-10-09), an optional alternative to the bundled standard model. Not part of the APK: downloaded on request in Settings → Voice input from https://github.com/Lewin671/sensevoice-finetune/releases/tag/model-20261009. Fine-tuning does not change the model license.",
+    "name": "Lewin671/sensevoice-finetune",
+    "website": "https://github.com/Lewin671/sensevoice-finetune",
+    "tag": "native",
+    "licenses": [
+        "Apache-2.0"
+    ]
+}

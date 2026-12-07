@@ -1,0 +1,11 @@
+{
+    "uniqueId": "gaboolic/rime-frost",
+    "artifactVersion": "snapshot inlined in this repository",
+    "description": "白霜拼音 (Rime Frost): the bundled Rime dictionary set (schemas, cn_dicts, en_dicts, zh-moqi.gram grammar model, and its own OpenCC configuration). Bundled into the APK as rime-data. Licensed GPL-3.0; its sources are part of this repository (lib/rime/src/main/cpp/rime-frost).",
+    "name": "gaboolic/rime-frost",
+    "website": "https://github.com/gaboolic/rime-frost",
+    "tag": "native",
+    "licenses": [
+        "GPL-3.0-only"
+    ]
+}

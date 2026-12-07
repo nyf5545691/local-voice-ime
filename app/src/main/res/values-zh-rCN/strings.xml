@@ -72,6 +72,8 @@
     <string name="license">许可</string>
     <string name="open_source_licenses">开源软件许可</string>
     <string name="licenses_of_third_party_libraries">第三方库许可证</string>
+    <string name="third_party_notices">第三方组件声明</string>
+    <string name="third_party_notices_summary">内置组件、模型及其许可证一览</string>
     <string name="github_repo">GitHub 仓库</string>
     <string name="expanded_candidate_grid_span_count">表格样式展开候选词列数</string>
     <string name="no_config_options">目前没有可用的配置选项</string>

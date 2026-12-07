@@ -37,8 +37,8 @@ in `VoiceModels.kt` and fetched by the app.
 
 | Model | Files | Source | License |
 |---|---|---|---|
-| SenseVoice Small int8 | `model.int8.onnx` (239 MB), `tokens.txt` | [ModelScope `pengzhendong/sherpa-onnx-sense-voice-zh-en-ja-ko-yue`](https://www.modelscope.cn/models/pengzhendong/sherpa-onnx-sense-voice-zh-en-ja-ko-yue) | FunASR Model Open Source License Agreement 1.1 |
-| SenseVoice Small int8, fine-tuned (2026-10-09) | `model.int8.onnx` (239 MB), `tokens.txt` | [GitHub release `model-20261009` of `Lewin671/sensevoice-finetune`](https://github.com/Lewin671/sensevoice-finetune/releases/tag/model-20261009) | FunASR Model Open Source License Agreement 1.1 |
+| SenseVoice Small int8 (**bundled in the APK**) | `model.int8.onnx` (239 MB), `tokens.txt` | [ModelScope `pengzhendong/sherpa-onnx-sense-voice-zh-en-ja-ko-yue`](https://www.modelscope.cn/models/pengzhendong/sherpa-onnx-sense-voice-zh-en-ja-ko-yue) | Apache-2.0 (model cards), MIT (official repository LICENSE); see [THIRD-PARTY-NOTICES.md](../../THIRD-PARTY-NOTICES.md) |
+| SenseVoice Small int8, fine-tuned (2026-10-09) | `model.int8.onnx` (239 MB), `tokens.txt` | [GitHub release `model-20261009` of `Lewin671/sensevoice-finetune`](https://github.com/Lewin671/sensevoice-finetune/releases/tag/model-20261009) | Apache-2.0; fine-tuning does not change the model license |
 | FireRedASR2 AED int8 | `encoder.int8.onnx` (817 MB), `decoder.int8.onnx` (417 MB), `tokens.txt` | [ModelScope `csukuangfj/FireRedASR2-AED-onnx`](https://www.modelscope.cn/models/csukuangfj/FireRedASR2-AED-onnx), directory `aed/` | Apache-2.0 |
 
 The FireRedASR2 files are byte-identical to those in sherpa-onnx's GitHub release archive

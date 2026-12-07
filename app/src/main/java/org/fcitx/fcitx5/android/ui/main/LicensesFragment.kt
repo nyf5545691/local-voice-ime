@@ -8,6 +8,10 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.License
@@ -15,12 +19,19 @@ import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.utils.addPreference
+import splitties.dimensions.dp
 
 class LicensesFragment : PaddingPreferenceFragment() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         lifecycleScope.launch {
             preferenceScreen = preferenceManager.createPreferenceScreen(requireContext()).apply {
+                addPreference(
+                    title = getString(R.string.third_party_notices),
+                    summary = getString(R.string.third_party_notices_summary)
+                ) {
+                    showThirdPartyNotices()
+                }
                 val jsonString = resources.openRawResource(R.raw.aboutlibraries)
                     .bufferedReader()
                     .use { it.readText() }
@@ -41,6 +52,32 @@ class LicensesFragment : PaddingPreferenceFragment() {
                     }
             }
         }
+    }
+
+    private fun showThirdPartyNotices() {
+        val notices = resources.openRawResource(R.raw.third_party_notices)
+            .bufferedReader()
+            .use { it.readText() }
+        val context = requireContext()
+        val textView = TextView(context).apply {
+            text = notices
+            setTextIsSelectable(true)
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+        }
+        val scrollView = ScrollView(context).apply {
+            addView(
+                textView,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.third_party_notices)
+            .setView(scrollView)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun showLicenseDialog(uniqueId: String, licenses: Set<License>): Boolean {
