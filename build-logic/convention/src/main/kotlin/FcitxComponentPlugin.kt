@@ -18,6 +18,7 @@ class FcitxComponentPlugin : Plugin<Project> {
 
     abstract class FcitxComponentExtension {
         var includeLibs: List<String> = emptyList()
+        var includePrebuiltAssets: List<String> = emptyList()
         var excludeFiles: List<String> = emptyList()
         var modifyFiles: Map<String, (File) -> Unit> = emptyMap()
         var installPrebuiltAssets: Boolean = false
@@ -58,6 +59,10 @@ class FcitxComponentPlugin : Plugin<Project> {
             }
             if (ext.installPrebuiltAssets) {
                 registerCMakeTask(target, "", "prebuilt-assets")
+            }
+            ext.includePrebuiltAssets.forEach {
+                val project = rootProject.project(":lib:$it")
+                registerCMakeTask(target, "", "prebuilt-assets", project)
             }
         }
     }

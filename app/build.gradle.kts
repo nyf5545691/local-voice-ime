@@ -90,7 +90,11 @@ fcitxComponent {
         "fcitx5",
         "fcitx5-lua",
         "libime",
-        "fcitx5-chinese-addons"
+        "fcitx5-chinese-addons",
+        "rime"
+    )
+    includePrebuiltAssets = listOf(
+        "rime"
     )
     // exclude (delete immediately after install) tables that nobody would use
     excludeFiles = listOf("cangjie", "erbi", "qxm", "wanfeng").map {
@@ -98,6 +102,10 @@ fcitxComponent {
     }
     installPrebuiltAssets = true
 }
+
+// NOTE: rime-frost ships its own opencc config set (emoji, chinese_english, ...), installed as
+// real files under usr/share/rime-data/opencc by lib/rime's prebuilt-assets component. Unlike the
+// old plugin APK, no opencc symlink into usr/share/opencc — that dir lacks 白霜's emoji dicts.
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
@@ -109,6 +117,7 @@ dependencies {
     implementation(project(":lib:fcitx5-lua"))
     implementation(project(":lib:libime"))
     implementation(project(":lib:fcitx5-chinese-addons"))
+    implementation(project(":lib:rime"))
     implementation(project(":lib:common"))
     // on-device speech recognition (sherpa-onnx + onnxruntime)
     implementation(files(voiceRuntime))
