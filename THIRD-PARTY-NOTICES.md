@@ -58,7 +58,9 @@ column for components whose license markings need care.
 
 ### Other bundled assets
 
-The launcher icon uses the "keyboard voice" glyph from
+The launcher icon (a capsule microphone with sound-wave bars) is an original
+drawing by the Local Voice IME contributors; it replaces the earlier icon, which
+used the "keyboard voice" glyph from
 [Material Icons](https://github.com/google/material-design-icons) (Apache-2.0).
 
 ## Components downloaded by the app on request (not bundled)

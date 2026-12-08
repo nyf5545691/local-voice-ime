@@ -48,7 +48,9 @@ for it. They are separate works under their own licenses.
 | [Silero VAD](https://github.com/snakers4/silero-vad) v5 — voice activity detection model | Silero Team | [MIT](https://github.com/snakers4/silero-vad/blob/master/LICENSE) |
 | [rime-frost](https://github.com/gaboolic/rime-frost) 白霜拼音 — bundled Rime dictionary set (schemas, dictionaries, `zh-moqi.gram` grammar, own OpenCC config); snapshot inlined in this repository | gaboolic | [GPL-3.0](https://github.com/gaboolic/rime-frost/blob/master/LICENSE) — sources are part of this repository |
 
-The launcher icon uses the "keyboard voice" glyph from
+The launcher icon (a capsule microphone with sound-wave bars) is an original
+drawing by the Local Voice IME contributors; it replaces the earlier icon, which
+used the "keyboard voice" glyph from
 [Material Icons](https://github.com/google/material-design-icons) (Apache-2.0).
 
 Components inherited from upstream (Fcitx5, libime, fcitx5-chinese-addons, Lua, OpenCC, Boost, …)

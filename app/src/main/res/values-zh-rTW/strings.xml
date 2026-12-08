@@ -316,8 +316,8 @@
     <string name="emoji_skin_tone_type_6">🏿 深膚色 (Type-6)</string>
     <string name="hide_unsupported_emojis">隱藏不支援的表情</string>
     <string name="preferred_voice_input">首選語音輸入</string>
-    <string name="app_name_release">本機語音輸入法</string>
-    <string name="app_name_debug">本機語音輸入法 (偵錯)</string>
+    <string name="app_name_release">逸夫AI輸入法</string>
+    <string name="app_name_debug">逸夫AI輸入法 (偵錯)</string>
     <string name="space_behavior_voice_input">按住說話（本機辨識）</string>
     <string name="voice_input">語音輸入</string>
     <string name="voice_speak">說話</string>
