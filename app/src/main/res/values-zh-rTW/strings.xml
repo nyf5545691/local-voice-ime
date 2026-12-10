@@ -71,6 +71,9 @@
     <string name="open_source_licenses">開放原始碼授權條款</string>
     <string name="licenses_of_third_party_libraries">第三方函式庫的授權條款</string>
     <string name="third_party_notices">第三方元件聲明</string>
+    <string name="common_settings">常用設定</string>
+    <string name="expert_mode">專家模式</string>
+    <string name="expert_mode_summary">開啟後顯示全部設定選項。預設關閉：只列出最常用的設定。</string>
     <string name="third_party_notices_summary">內建元件、模型及其授權條款一覽</string>
     <string name="github_repo">GitHub 倉庫</string>
     <string name="expanded_candidate_grid_span_count">表格樣式展開候選詞列數</string>
@@ -317,7 +320,7 @@
     <string name="hide_unsupported_emojis">隱藏不支援的表情</string>
     <string name="preferred_voice_input">首選語音輸入</string>
     <string name="app_name_release">逸夫AI輸入法</string>
-    <string name="app_name_debug">逸夫AI輸入法 (偵錯)</string>
+    <string name="app_name_debug">逸夫AI輸入法</string>
     <string name="space_behavior_voice_input">按住說話（本機辨識）</string>
     <string name="voice_input">語音輸入</string>
     <string name="voice_speak">說話</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name_release">逸夫AI输入法</string>
-    <string name="app_name_debug">逸夫AI输入法 (Debug)</string>
+    <string name="app_name_debug">逸夫AI输入法</string>
     <string name="save">Save</string>
     <string name="input_methods">Input Methods</string>
     <string name="add_input_method">Add Input Method</string>
@@ -75,6 +75,9 @@
     <string name="open_source_licenses">Open source licenses</string>
     <string name="licenses_of_third_party_libraries">Licenses of third-party libraries</string>
     <string name="third_party_notices">Third-party notices</string>
+    <string name="common_settings">Common settings</string>
+    <string name="expert_mode">Expert mode</string>
+    <string name="expert_mode_summary">Show all settings. Off by default: only the most-used ones are listed.</string>
     <string name="third_party_notices_summary">Bundled components, models and their licenses, at a glance</string>
     <string name="github_repo">GitHub repository</string>
     <string name="expanded_candidate_grid_span_count">Number of expanded candidate spans in grid style</string>

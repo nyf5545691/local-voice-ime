@@ -2,15 +2,14 @@
 """Generate the legacy launcher PNGs from the same geometry as the adaptive
 icon vectors (ic_launcher_foreground.xml), so both stay consistent.
 
-Design: diagonal teal gradient background; a white capsule microphone over a
-cradle arc, with sound-wave arcs on both sides (classic voice-assistant look).
-The debug variant uses a yellow microphone.
+Design (iFlytek-inspired): a diagonal tech-blue gradient background, a white
+speech bubble with a tail in the lower left, and a blue capsule microphone
+with sound-wave bars inside the bubble. The debug variant uses a yellow bubble.
 
 Usage: python scripts/gen-launcher-icons.py
 Writes mipmap-*/ic_launcher*.png for mdpi..xxxhdpi.
 """
 
-import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -19,27 +18,26 @@ RES = Path(__file__).resolve().parent.parent / "app/src/main/res"
 DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 SS = 4  # supersampling factor for antialiasing
 
-# background gradient corners
-C0 = (0x00, 0x89, 0x7B)  # top-left teal
-C1 = (0x00, 0x4D, 0x40)  # bottom-right dark teal
+# background gradient corners (tech blue, iFlytek-inspired)
+C0 = (0x2F, 0xA7, 0xFF)  # top-left light blue
+C1 = (0x0A, 0x5A, 0xDB)  # bottom-right deep blue
 
-WHITE = (255, 255, 255, 255)
-WHITE_60 = (255, 255, 255, 153)
-YELLOW = (0xFF, 0xD5, 0x4F, 255)
-YELLOW_60 = (0xFF, 0xD5, 0x4F, 153)
+BLUE = (0x0A, 0x5A, 0xDB, 255)  # microphone inside the bubble
+BLUE_60 = (0x0A, 0x5A, 0xDB, 153)
+BUBBLE = (255, 255, 255, 255)
+BUBBLE_DEBUG = (0xFF, 0xD5, 0x4F, 255)
 
-# geometry in the 108x108 adaptive-icon viewport: capsule microphone with
-# sound-wave bars on both sides (classic voice-assistant look)
-MIC = (44, 28, 64, 56)  # capsule bounds, corner radius 10
-WAVES = [(20, 18), (26, 10)]  # (center offset from x=54, bar height), centered on y=42
-WAVE_W = 3.6  # sound-wave bar width
+# geometry in the 108x108 adaptive-icon viewport
+BUBBLE_RECT = (22, 26, 86, 70)  # speech bubble, corner radius 14
+MIC = (48, 36, 60, 56)  # microphone capsule, corner radius 6
+WAVES = [(11, 14)]  # (center offset from x=54, bar height), centered on y=46
+WAVE_W = 3.2
 
 
 def rounded_gradient(size, radius_frac, inset_frac):
-    """Diagonal teal gradient clipped to a rounded rectangle."""
+    """Diagonal blue gradient clipped to a rounded rectangle."""
     s = size * SS
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    # gradient: project (x, y) on the diagonal
     grad = Image.new("RGB", (256, 256))
     px = grad.load()
     for y in range(256):
@@ -58,31 +56,42 @@ def rounded_gradient(size, radius_frac, inset_frac):
     return img
 
 
-def draw_fg(draw, scale, mic_color, wave_color):
-    """Capsule microphone with sound-wave bars on both sides."""
+def draw_fg(draw, scale, bubble_color, mic_color, wave_color):
+    """Speech bubble with a blue microphone and sound-wave bars inside."""
+    x0, y0, x1, y1 = (v * scale for v in BUBBLE_RECT)
+    r = 14 * scale
+    # tail: drawn first, the bubble covers its top edge
+    draw.polygon(
+        [(33 * scale, 66 * scale), (29 * scale, 82 * scale), (52 * scale, 69 * scale)],
+        fill=bubble_color,
+    )
+    # bubble body
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=r, fill=bubble_color)
     # microphone capsule
     draw.rounded_rectangle(
         [MIC[0] * scale, MIC[1] * scale, MIC[2] * scale, MIC[3] * scale],
-        radius=10 * scale, fill=mic_color,
+        radius=6 * scale, fill=mic_color,
     )
-    # sound-wave bars, fading towards the outside
-    cy = 42
+    # sound-wave bars on both sides of the capsule
     ww = WAVE_W * scale
-    for i, (dx, height) in enumerate(WAVES):
-        color = wave_color if i == 0 else (
-            wave_color[0], wave_color[1], wave_color[2], wave_color[3] * 2 // 3
-        )
+    cy = 46
+    for dx, height in WAVES:
         for sign in (-1, 1):
             x = (54 + sign * dx) * scale
-            y0, y1 = (cy - height / 2) * scale, (cy + height / 2) * scale
-            draw.rounded_rectangle([x - ww / 2, y0, x + ww / 2, y1], radius=ww / 2, fill=color)
+            yy0, yy1 = (cy - height / 2) * scale, (cy + height / 2) * scale
+            draw.rounded_rectangle(
+                [x - ww / 2, yy0, x + ww / 2, yy1], radius=ww / 2, fill=wave_color
+            )
 
 
-def make_icon(size, mic_color, wave_color, round_shape=False):
+def make_icon(size, bubble_color, round_shape=False):
     img = rounded_gradient(size, radius_frac=0.0 if round_shape else 0.20, inset_frac=0.05)
     s = size * SS
     fg = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    draw_fg(ImageDraw.Draw(fg), s / 108, mic_color, wave_color)
+    draw_fg(
+        ImageDraw.Draw(fg), s / 108,
+        bubble_color, BLUE, BLUE_60,
+    )
     img.alpha_composite(fg)
     return img.resize((size, size), Image.LANCZOS)
 
@@ -92,13 +101,13 @@ def main():
         out = RES / f"mipmap-{density}"
         out.mkdir(exist_ok=True)
         variants = {
-            "ic_launcher.png": (WHITE, WHITE_60, False),
-            "ic_launcher_debug.png": (YELLOW, YELLOW_60, False),
-            "ic_launcher_round.png": (WHITE, WHITE_60, True),
-            "ic_launcher_round_debug.png": (YELLOW, YELLOW_60, True),
+            "ic_launcher.png": (BUBBLE, False),
+            "ic_launcher_debug.png": (BUBBLE_DEBUG, False),
+            "ic_launcher_round.png": (BUBBLE, True),
+            "ic_launcher_round_debug.png": (BUBBLE_DEBUG, True),
         }
-        for name, (mic, wave, rnd) in variants.items():
-            make_icon(size, mic, wave, rnd).save(out / name)
+        for name, (bubble, rnd) in variants.items():
+            make_icon(size, bubble, rnd).save(out / name)
         print(f"{density}: {size}px done")
 
 
