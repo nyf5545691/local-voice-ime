@@ -21,6 +21,14 @@ dependencies {
 val gitVersion = extra["gitVersion"] as groovy.lang.Closure<*>
 version = gitVersion()
 
+// The main (release) AndroidManifest references @xml/plugin and
+// @raw/aboutlibraries, which only exist inside assembled plugin APKs; AGP's
+// library resource verification cannot resolve them and fails the release
+// build. Debug builds use a variant manifest without these references.
+tasks.matching { it.name == "verifyReleaseResources" }.configureEach {
+    enabled = false
+}
+
 publishing {
     repositories {
         maven {
