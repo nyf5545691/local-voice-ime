@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>逸夫AI输入法 - 离线语音输入 · 说得更准,打字更少</title>
+<meta name="description" content="逸夫AI输入法:离线语音输入为主、拼音为辅的安卓输入法。SenseVoice 本地大模型内置,不联网、不上传、免广告。">
+<style>
+:root{
+  --blue:#1668E4; --blue-light:#41B3FF; --ink:#1a2b4a; --ink-2:#5a6b85;
+  --bg:#f5f7fa; --card:#ffffff; --line:#e8eef6;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+a{text-decoration:none;color:inherit;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;}
+.brand img{width:32px;height:32px;border-radius:8px;}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--blue-light),var(--blue));color:#fff;font-weight:600;border-radius:12px;padding:10px 22px;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 14px rgba(22,104,228,.28);}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(22,104,228,.35);}
+.btn.small{padding:8px 16px;font-size:14px;border-radius:10px;}
+
+/* hero */
+.hero{padding:80px 0 56px;text-align:center;}
+.hero img{width:128px;height:128px;border-radius:28px;box-shadow:0 12px 32px rgba(22,104,228,.22);margin-bottom:28px;}
+.hero h1{font-size:40px;line-height:1.25;}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--blue-light),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero .sub{color:var(--ink-2);font-size:18px;margin:14px 0 6px;}
+.hero .meta{color:var(--ink-2);font-size:14px;margin-bottom:28px;}
+.hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.btn.big{font-size:17px;padding:14px 34px;border-radius:14px;}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue);box-shadow:none;}
+.btn.ghost:hover{background:#f0f6ff;}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:16px 0 64px;}
+.stat{background:var(--card);border-radius:16px;padding:22px;text-align:center;box-shadow:0 2px 10px rgba(20,60,120,.07);}
+.stat b{display:block;font-size:26px;color:var(--blue);}
+.stat span{color:var(--ink-2);font-size:14px;}
+
+/* features */
+.section-title{text-align:center;margin-bottom:36px;}
+.section-title .tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--blue);font-weight:700;margin-bottom:10px;}
+.section-title h2{font-size:30px;}
+.section-title p{color:var(--ink-2);margin-top:8px;}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:72px;}
+.card{background:var(--card);border-radius:18px;padding:28px;box-shadow:0 2px 12px rgba(20,60,120,.08);transition:transform .15s,box-shadow .15s;}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(20,60,120,.14);}
+.card .ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,#eaf4ff,#dcebfd);margin-bottom:16px;}
+.card h3{font-size:18px;margin-bottom:8px;}
+.card p{color:var(--ink-2);font-size:14.5px;}
+
+/* download band */
+.band{background:linear-gradient(135deg,var(--blue-light),var(--blue));border-radius:24px;padding:56px 32px;text-align:center;color:#fff;margin-bottom:72px;}
+.band h2{font-size:28px;margin-bottom:10px;}
+.band p{opacity:.9;margin-bottom:26px;}
+.band .btn{background:#fff;color:var(--blue);font-size:17px;padding:14px 40px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);}
+
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--ink-2);font-size:13.5px;text-align:center;}
+footer a{color:var(--blue);}
+
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .grid{grid-template-columns:1fr;}
+  .hero h1{font-size:30px;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><img src="logo.png" alt="逸夫AI输入法图标">逸夫AI输入法</div>
+    <a class="btn small" href="#download">下载安装</a>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <img src="logo.png" alt="逸夫AI输入法">
+  <h1>动口不动手,<em>离线</em>也能说得很准</h1>
+  <p class="sub">语音输入为主 · 拼音输入为辅 · 模型内置装完即用</p>
+  <p class="meta" id="app-meta">Android 8.0 及以上 · 免费无广告</p>
+  <div class="cta">
+    <a class="btn big" href="https://file.newyifu.com/" id="dl-main">⬇ 下载 APK</a>
+    <a class="btn big ghost" href="#features">了解功能</a>
+  </div>
+</header>
+
+<div class="wrap stats">
+  <div class="stat"><b>100%</b><span>离线运行 不联网</span></div>
+  <div class="stat"><b>0</b><span>语音上传 隐私无忧</span></div>
+  <div class="stat"><b>0</b><span>广告 内无推广</span></div>
+  <div class="stat"><b>2</b><span>输入模式 语音+拼音</span></div>
+</div>
+
+<section class="wrap" id="features">
+  <div class="section-title">
+    <div class="tag">FEATURES</div>
+    <h2>功能特性</h2>
+    <p>把大模型装进手机,为中文语音输入打造的安卓输入法</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="ico">🎙️</div>
+      <h3>离线语音输入</h3>
+      <p>内置 SenseVoice 本地大模型,地铁、飞机、山区没网照样精准转写,说完即上屏。</p>
+    </div>
+    <div class="card">
+      <div class="ico">🔒</div>
+      <h3>隐私优先</h3>
+      <p>语音识别全程在手机本地完成,录音不上传、不存云端,说什么只有你自己知道。</p>
+    </div>
+    <div class="card">
+      <div class="ico">⚡</div>
+      <h3>装完即用</h3>
+      <p>模型随 APK 内置,无需联网下载语言包,安装完成打开就能用,零等待。</p>
+    </div>
+    <div class="card">
+      <div class="ico">⌨️</div>
+      <h3>语音为主 拼音为辅</h3>
+      <p>开会、图书馆等安静场合一键切回拼音键盘,两种输入方式无缝衔接。</p>
+    </div>
+    <div class="card">
+      <div class="ico">🎛️</div>
+      <h3>普通 / 专家双模式</h3>
+      <p>常用设置一眼可见,进阶调优项收进专家模式,界面清爽不打扰。</p>
+    </div>
+    <div class="card">
+      <div class="ico">🆓</div>
+      <h3>完全免费无广告</h3>
+      <p>没有开屏广告、没有信息流推荐、没有会员付费墙,工具就该纯粹。</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="download">
+  <div class="band">
+    <h2>立即下载体验</h2>
+    <p id="dl-meta">免费 · 无广告 · Android 8.0 及以上</p>
+    <a class="btn" href="https://file.newyifu.com/" id="dl-btn">⬇ 下载 APK 安装包</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>逸夫AI输入法 · 让输入回归自然</p>
+    <p><a href="https://github.com/nyf5545691/local-voice-ime">开源仓库</a> · <a href="https://file.newyifu.com/">逸夫文件管理</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

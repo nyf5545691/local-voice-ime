@@ -1,3 +1,5 @@
+<!-- Launcher icon background of YiFu AI IME: soft white-to-light-blue
+     vertical gradient (iFlytek-style clean tech look) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -7,12 +9,12 @@
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="0"
+                android:startX="54"
                 android:startY="0"
-                android:endX="108"
+                android:endX="54"
                 android:endY="108"
-                android:startColor="#2FA7FF"
-                android:endColor="#0A5ADB"
+                android:startColor="#FDFEFF"
+                android:endColor="#CFE1F7"
                 android:type="linear" />
         </aapt:attr>
     </path>
