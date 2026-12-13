@@ -8,6 +8,30 @@
         <item name="colorLogInfo">@color/blue_500</item>
         <item name="colorLogDebug">@color/grey_700</item>
         <item name="colorLogVerbose">@color/grey_700</item>
+        <!-- YiFu tech blue & white -->
+        <item name="android:colorPrimary">@color/yifu_primary</item>
+        <item name="android:colorPrimaryDark">@color/yifu_primary_dark</item>
+        <item name="colorPrimary">@color/yifu_primary</item>
+        <item name="colorPrimaryDark">@color/yifu_primary_dark</item>
+        <item name="colorAccent">@color/yifu_primary</item>
+        <item name="android:colorAccent">@color/yifu_primary</item>
+        <item name="android:colorControlActivated">@color/yifu_primary</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Yifu</item>
+    </style>
+
+    <style name="ThemeOverlay.Yifu.Toolbar" parent="ThemeOverlay.AppCompat.Light">
+        <item name="android:textColorPrimary">@android:color/white</item>
+        <item name="android:textColorSecondary">@color/yifu_accent_bg</item>
+        <item name="colorControlNormal">@android:color/white</item>
+    </style>
+
+    <style name="PreferenceThemeOverlay.Yifu" parent="PreferenceThemeOverlay">
+        <item name="preferenceCategoryStyle">@style/Preference.Category.Yifu</item>
+    </style>
+
+    <style name="Preference.Category.Yifu" parent="Preference.Category.Material">
+        <item name="android:textColor">@color/yifu_primary_dark</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="Theme.InputViewTheme" parent="@android:style/Theme.DeviceDefault.Settings" />

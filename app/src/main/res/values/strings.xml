@@ -35,6 +35,9 @@
     <string name="done">Done</string>
     <string name="setup_keyboard">Finish setting up the keyboard</string>
     <string name="setup_channel">Setup Wizard</string>
+
+    <string name="setup_tips_title">Get Started</string>
+    <string name="setup_tips_hint">&#8226; Tap the &lt;b>中/英&lt;/b> capsule key next to the space bar to switch between Chinese and English&lt;br/>&#8226; Tap or long-press the &lt;b>microphone&lt;/b> on the space bar to dictate text&lt;br/>&#8226; Open the app to explore themes, &lt;b>Smart Correction&lt;/b> and more settings</string>
     <string name="pinyin_dict">Pinyin Dictionaries</string>
     <string name="reloading">Reloading</string>
     <string name="importing">Importing</string>

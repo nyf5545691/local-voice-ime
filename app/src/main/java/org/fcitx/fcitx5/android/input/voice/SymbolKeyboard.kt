@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.input.keyboard.BackspaceKey
 import org.fcitx.fcitx5.android.input.keyboard.BaseKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.CapsuleKeyView
 import org.fcitx.fcitx5.android.input.keyboard.ImageKeyView
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
@@ -81,7 +82,7 @@ class SymbolKeyboard(
     }
 
     private val space: TextKeyView = findViewById(R.id.button_space)
-    private val lang: ImageKeyView = findViewById(R.id.button_lang)
+    private val lang: CapsuleKeyView = findViewById(R.id.button_lang)
     private val returnKey: ImageKeyView = findViewById(R.id.button_return)
     private val showLangSwitchKey = AppPrefs.getInstance().keyboard.showLangSwitchKey
 
@@ -110,6 +111,7 @@ class SymbolKeyboard(
     }
 
     override fun onInputMethodUpdate(ime: InputMethodEntry) {
+        lang.setActive(ime.languageCode.startsWith("zh"))
         space.mainText.text = if (VoiceHints.shouldShowHoldToTalk(context)) {
             context.getString(R.string.voice_hold_to_talk)
         } else buildString {

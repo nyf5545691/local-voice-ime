@@ -10,12 +10,21 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
 
 enum class SetupPage {
-    Enable, Select;
+    Enable, Select, Tips;
+
+    fun getTitleText(context: Context) = context.getText(
+        when (this) {
+            Enable -> R.string.enable_ime
+            Select -> R.string.select_ime
+            Tips -> R.string.setup_tips_title
+        }
+    )
 
     fun getHintText(context: Context) = context.getString(
         when (this) {
             Enable -> R.string.enable_ime_hint
             Select -> R.string.select_ime_hint
+            Tips -> R.string.setup_tips_hint
         }, context.getString(R.string.app_name)
     ).let { HtmlCompat.fromHtml(it, HtmlCompat.FROM_HTML_MODE_LEGACY) }
 
@@ -23,17 +32,20 @@ enum class SetupPage {
         when (this) {
             Enable -> R.string.enable_ime
             Select -> R.string.select_ime
+            Tips -> R.string.setup_tips_title
         }
     )
 
     fun getButtonAction(context: Context) = when (this) {
         Enable -> InputMethodUtil.startSettingsActivity(context)
         Select -> InputMethodUtil.showPicker()
+        Tips -> {}
     }
 
     fun isDone() = when (this) {
         Enable -> InputMethodUtil.isEnabled()
         Select -> InputMethodUtil.isSelected()
+        Tips -> true
     }
 
     companion object {

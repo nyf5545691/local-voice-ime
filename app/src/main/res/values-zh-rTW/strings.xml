@@ -31,6 +31,9 @@
     <string name="done">完成</string>
     <string name="setup_keyboard">完成鍵盤設定</string>
     <string name="setup_channel">設定精靈</string>
+
+    <string name="setup_tips_title">開始使用</string>
+    <string name="setup_tips_hint">&#8226; 點擊空格左側的「&lt;b>中/英&lt;/b>」膠囊按鈕，一鍵切換中英文&lt;br/>&#8226; 點擊或長按空格上的&lt;b>麥克風&lt;/b>，即可語音輸入&lt;br/>&#8226; 開啟應用，可設定主題外觀、開啟&lt;b>智慧糾錯&lt;/b>等功能</string>
     <string name="pinyin_dict">拼音词库</string>
     <string name="reloading">正在重新載入</string>
     <string name="importing">正在匯入</string>

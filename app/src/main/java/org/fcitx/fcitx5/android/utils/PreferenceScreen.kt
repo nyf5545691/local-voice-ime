@@ -7,11 +7,13 @@ package org.fcitx.fcitx5.android.utils
 import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceScreen
 import androidx.preference.PreferenceViewHolder
+import org.fcitx.fcitx5.android.R
 import splitties.resources.drawable
 import splitties.resources.styledColor
 
@@ -40,7 +42,8 @@ fun Preference.setup(
         isIconSpaceReserved = false
     } else {
         setIcon(context.drawable(icon)?.apply {
-            setTint(context.styledColor(android.R.attr.colorControlNormal))
+            // brand: tech-blue icons in settings screens
+            setTint(ContextCompat.getColor(context, R.color.yifu_primary))
         })
     }
     onClick?.also {

@@ -32,6 +32,7 @@ class SetupFragment : Fragment() {
     fun sync() {
         val done = page.isDone()
         with(binding) {
+            pageTitle.text = page.getTitleText(requireContext())
             hintText.text = page.getHintText(requireContext())
             actionButton.visibility = if (done) View.GONE else View.VISIBLE
             actionButton.text = page.getButtonText(requireContext())

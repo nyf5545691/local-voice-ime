@@ -193,13 +193,13 @@ class CommaKey(
 )
 
 class LanguageKey : KeyDef(
-    Appearance.Image(
-        src = R.drawable.ic_baseline_language_24,
-        variant = Variant.AltForeground,
+    Appearance.Capsule(
+        labelPrimary = "中",
+        labelSecondary = "英",
         viewId = R.id.button_lang
     ),
     setOf(
-        Behavior.Press(KeyAction.LangSwitchAction),
+        Behavior.Press(KeyAction.ToggleZhEnAction),
         Behavior.LongPress(KeyAction.ShowInputMethodPickerAction)
     )
 )

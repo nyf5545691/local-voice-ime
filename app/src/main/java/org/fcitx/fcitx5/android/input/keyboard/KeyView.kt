@@ -13,16 +13,21 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import androidx.annotation.FloatRange
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.updateLayoutParams
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -476,5 +481,88 @@ class ImageTextKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.ImageT
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         updateMargins(newConfig.orientation)
+    }
+}
+
+/**
+ * Vertical capsule key with two stacked labels ("中" / "英").
+ * The active label sits on an accent-blue rounded block with accent text color;
+ * the inactive one is dimmed and has no background.
+ */
+@SuppressLint("ViewConstructor")
+class CapsuleKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.Capsule) :
+    KeyView(ctx, theme, def) {
+
+    // constructor params are only visible in initializers; keep a reference for member functions
+    private val appCtx = ctx
+
+    private val pillBg = GradientDrawable()
+    private val activeBg = GradientDrawable()
+
+    private fun labelView(text: String) = view(::AutoScaleTextView) {
+        isClickable = false
+        isFocusable = false
+        background = null
+        includeFontPadding = false
+        this.text = text
+        setTextSize(TypedValue.COMPLEX_UNIT_DIP, 10f)
+        typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+    }
+
+    private val primaryText = labelView(def.labelPrimary)
+    private val secondaryText = labelView(def.labelSecondary)
+
+    private fun blockView(textView: AutoScaleTextView): LinearLayout {
+        val block = LinearLayout(appCtx)
+        block.gravity = Gravity.CENTER
+        block.addView(
+            textView,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
+        return block
+    }
+
+    private val primaryBlock = blockView(primaryText)
+    private val secondaryBlock = blockView(secondaryText)
+
+    private val pill = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        background = pillBg
+        setPadding(dp(2), dp(2), dp(2), dp(2))
+        val blockLp = LinearLayout.LayoutParams(dp(26), dp(17))
+        addView(primaryBlock, blockLp)
+        addView(
+            secondaryBlock,
+            LinearLayout.LayoutParams(dp(26), dp(17)).apply { topMargin = dp(1) }
+        )
+    }
+
+    private val dimColor: Int =
+        ColorUtils.setAlphaComponent(theme.altKeyTextColor, (255 * 0.4f).toInt())
+
+    init {
+        pillBg.setColor(theme.altKeyBackgroundColor)
+        pillBg.cornerRadius = dp(15f)
+        activeBg.setColor(theme.accentKeyBackgroundColor)
+        activeBg.cornerRadius = dp(8f)
+        appearanceView.apply {
+            add(pill, lParams(dp(32), wrapContent) {
+                centerInParent()
+            })
+        }
+        // Chinese (pinyin) is the default input method on first show
+        setActive(true)
+    }
+
+    /** @param primary whether the primary (top) label, i.e. Chinese, is active */
+    fun setActive(primary: Boolean) {
+        primaryText.setTextColor(if (primary) theme.accentKeyTextColor else dimColor)
+        secondaryText.setTextColor(if (primary) dimColor else theme.accentKeyTextColor)
+        primaryBlock.background = if (primary) activeBg else null
+        secondaryBlock.background = if (primary) null else activeBg
     }
 }

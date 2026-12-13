@@ -29,6 +29,9 @@ sealed class KeyAction {
 
     data object LangSwitchAction : KeyAction()
 
+    /** Switch between the first enabled Chinese IM and the first enabled non-Chinese IM */
+    data object ToggleZhEnAction : KeyAction()
+
     data object ShowInputMethodPickerAction : KeyAction()
 
     data class LayoutSwitchAction(val act: String = "") : KeyAction()

@@ -33,6 +33,9 @@
     <string name="done">完成</string>
     <string name="setup_keyboard">请完成键盘设置</string>
     <string name="setup_channel">设置向导</string>
+
+    <string name="setup_tips_title">开始使用</string>
+    <string name="setup_tips_hint">&#8226; 点击空格左侧的「&lt;b>中/英&lt;/b>」胶囊按钮，一键切换中英文&lt;br/>&#8226; 点击或长按空格上的&lt;b>麦克风&lt;/b>，即可语音输入&lt;br/>&#8226; 打开应用，可设置主题外观、开启&lt;b>智能纠错&lt;/b>等功能</string>
     <string name="pinyin_dict">拼音词库</string>
     <string name="reloading">重新加载中</string>
     <string name="importing">正在导入</string>

@@ -7,4 +7,11 @@
     <color name="blue_500">#2196F3</color>
     <color name="grey_400">#BDBDBD</color>
     <color name="grey_700">#616161</color>
+
+    <!-- YiFu brand: tech blue & white -->
+    <color name="yifu_primary">#1668E4</color>
+    <color name="yifu_primary_light">#2FA7FF</color>
+    <color name="yifu_primary_dark">#0A5ADB</color>
+    <color name="yifu_accent_bg">#EDF4FF</color>
+    <color name="yifu_bg">#F6F9FE</color>
 </resources>

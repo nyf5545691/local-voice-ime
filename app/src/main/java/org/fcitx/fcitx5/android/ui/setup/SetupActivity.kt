@@ -12,6 +12,8 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
+import android.widget.LinearLayout
 import androidx.activity.enableEdgeToEdge
 import androidx.core.app.NotificationCompat
 import androidx.core.view.ViewCompat
@@ -25,10 +27,13 @@ import org.fcitx.fcitx5.android.databinding.ActivitySetupBinding
 import org.fcitx.fcitx5.android.ui.setup.SetupPage.Companion.firstUndonePage
 import org.fcitx.fcitx5.android.ui.setup.SetupPage.Companion.isLastPage
 import org.fcitx.fcitx5.android.utils.notificationManager
+import splitties.dimensions.dp
 
 class SetupActivity : FragmentActivity() {
 
     private lateinit var viewPager: ViewPager2
+
+    private lateinit var dots: LinearLayout
 
     private lateinit var skipButton: Button
     private lateinit var prevButton: Button
@@ -65,6 +70,16 @@ class SetupActivity : FragmentActivity() {
                 override fun onPageSelected(position: Int) = updateButtons()
             })
         }
+        // page indicator dots
+        dots = binding.dots
+        SetupPage.entries.forEach {
+            dots.addView(
+                ImageView(this).apply {
+                    setImageResource(R.drawable.setup_dot_inactive)
+                    setPadding(dp(3), dp(3), dp(3), dp(3))
+                }
+            )
+        }
         // skip to undone page
         firstUndonePage()?.let { viewPager.currentItem = it.ordinal }
         updateButtons()
@@ -81,6 +96,12 @@ class SetupActivity : FragmentActivity() {
         skipButton.visibility = if (allDone) View.GONE else View.VISIBLE
         nextButton.text = getString(if (isLastPage) R.string.done else R.string.next)
         nextButton.visibility = if (isLastPage && !allDone) View.GONE else View.VISIBLE
+        SetupPage.entries.forEachIndexed { i, _ ->
+            (dots.getChildAt(i) as ImageView).setImageResource(
+                if (i == viewPager.currentItem) R.drawable.setup_dot_active
+                else R.drawable.setup_dot_inactive
+            )
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

@@ -88,6 +88,21 @@ open class KeyDef(
             margin: Boolean = true,
             viewId: Int = -1
         ) : Text(displayText, textSize, textStyle, percentWidth, variant, border, margin, viewId)
+
+        /**
+         * Vertical pill button with two stacked labels (e.g. "中" / "英");
+         * the active label is highlighted, the inactive one is dimmed.
+         * See [CapsuleKeyView].
+         */
+        class Capsule(
+            val labelPrimary: String,
+            val labelSecondary: String,
+            percentWidth: Float = 0.1f,
+            variant: Variant = Variant.Normal,
+            border: Border = Border.Default,
+            margin: Boolean = true,
+            viewId: Int = -1
+        ) : Appearance(percentWidth, variant, border, margin, viewId, InputFeedbacks.SoundEffect.Standard)
     }
 
     sealed class Behavior {

@@ -30,6 +30,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyAction.PickerSwitchAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.QuickPhraseAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.ShowInputMethodPickerAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.SpaceLongPressAction
+import org.fcitx.fcitx5.android.input.keyboard.KeyAction.ToggleZhEnAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.SymAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.UnicodeAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.SpaceHoldMoveAction
@@ -141,6 +142,15 @@ class CommonKeyActionListener :
                     }
                 }
                 is ShowInputMethodPickerAction -> showInputMethodPicker()
+                is ToggleZhEnAction -> {
+                    service.postFcitxJob {
+                        val currentIsZh = inputMethodEntryCached.languageCode.startsWith("zh")
+                        val target = enabledIme().firstOrNull {
+                            it.languageCode.startsWith("zh") != currentIsZh
+                        }
+                        if (target != null) activateIme(target.uniqueName)
+                    }
+                }
                 is MoveSelectionAction -> {
                     when (backspaceSwipeState) {
                         Stopped -> {
