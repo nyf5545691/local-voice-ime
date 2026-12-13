@@ -77,6 +77,11 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .band h2{font-size:28px;margin-bottom:10px;}
 .band p{opacity:.9;margin-bottom:26px;}
 .band .btn{background:#fff;color:var(--blue);font-size:17px;padding:14px 40px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);}
+.band-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+.band .btn.band-ghost{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.75);box-shadow:none;}
+.band .btn.band-ghost:hover{background:rgba(255,255,255,.28);}
+.band .btn small{font-size:12.5px;font-weight:400;opacity:.85;margin-left:4px;}
+.band-tip{font-size:13px;opacity:.75;margin-top:18px;margin-bottom:0!important;}
 
 footer{border-top:1px solid var(--line);padding:28px 0;color:var(--ink-2);font-size:13.5px;text-align:center;}
 footer a{color:var(--blue);}
@@ -107,6 +112,7 @@ footer a{color:var(--blue);}
   <p class="meta" id="app-meta">Android 8.0 及以上 · 免费无广告</p>
   <div class="cta">
     <a class="btn big" href="https://file.newyifu.com/apk/yifuIME-v20261213-2.apk" id="dl-main">⬇ 下载 APK</a>
+    <a class="btn big ghost" href="https://pan.baidu.com/s/1j8fuXSTLKYFP_XjM781PMw?pwd=h5m7" target="_blank" rel="noopener" id="dl-baidu">☁ 百度网盘下载</a>
     <a class="btn big ghost" href="#privacy">了解隐私设计</a>
   </div>
 </header>
@@ -221,7 +227,11 @@ footer a{color:var(--blue);}
   <div class="band">
     <h2>立即下载体验</h2>
     <p id="dl-meta">纯本地 · 零上传 · 免费无广告 · Android 8.0 及以上</p>
-    <a class="btn" href="https://file.newyifu.com/apk/yifuIME-v20261213-2.apk" id="dl-btn">⬇ 下载 APK 安装包</a>
+    <div class="band-btns">
+      <a class="btn" href="https://file.newyifu.com/apk/yifuIME-v20261213-2.apk" id="dl-btn">⬇ 下载 APK 安装包</a>
+      <a class="btn band-ghost" href="https://pan.baidu.com/s/1j8fuXSTLKYFP_XjM781PMw?pwd=h5m7" target="_blank" rel="noopener">☁ 百度网盘下载 <small>提取码 h5m7</small></a>
+    </div>
+    <p class="band-tip">服务器直连较慢时可用百度网盘;两个渠道安装包完全一致</p>
   </div>
 </section>
 
