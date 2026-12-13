@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>逸夫AI输入法 - 离线语音输入 · 说得更准,打字更少</title>
-<meta name="description" content="逸夫AI输入法:离线语音输入为主、拼音为辅的安卓输入法。SenseVoice 本地大模型内置,不联网、不上传、免广告。">
+<title>逸夫AI输入法 - 纯本地语音输入 · 零上传 · GDPR 隐私保护</title>
+<meta name="description" content="逸夫AI输入法:语音识别全程在手机本地完成的安卓输入法。SenseVoice 大模型随 APK 内置,语音、按键、词库零上传,严格遵循欧盟 GDPR 隐私规范,免费无广告。">
 <style>
 :root{
   --blue:#1668E4; --blue-light:#41B3FF; --ink:#1a2b4a; --ink-2:#5a6b85;
@@ -37,12 +37,22 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .btn.ghost:hover{background:#f0f6ff;}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:16px auto 64px;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:16px auto 72px;}
 .stat{background:var(--card);border-radius:16px;padding:22px;text-align:center;box-shadow:0 2px 10px rgba(20,60,120,.07);}
 .stat b{display:block;font-size:26px;color:var(--blue);}
 .stat span{color:var(--ink-2);font-size:14px;}
 
-/* features */
+/* screenshot showcase */
+.shot{display:flex;gap:48px;align-items:center;margin-bottom:88px;}
+.shot.reverse{flex-direction:row-reverse;}
+.shot .text{flex:1;}
+.shot .text h3{font-size:20px;margin-bottom:10px;}
+.shot .text p{color:var(--ink-2);font-size:15px;margin-bottom:8px;}
+.shot .pic{flex:0 0 auto;}
+.phone{width:270px;border-radius:34px;border:8px solid #fff;background:#fff;box-shadow:0 18px 44px rgba(20,60,120,.18),0 4px 12px rgba(20,60,120,.10);overflow:hidden;}
+.phone img{display:block;width:100%;}
+
+/* sections */
 .section-title{text-align:center;margin-bottom:36px;}
 .section-title .tag{display:inline-block;font-size:13px;letter-spacing:3px;color:var(--blue);font-weight:700;margin-bottom:10px;}
 .section-title h2{font-size:30px;}
@@ -53,6 +63,14 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .card .ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(135deg,#eaf4ff,#dcebfd);margin-bottom:16px;}
 .card h3{font-size:18px;margin-bottom:8px;}
 .card p{color:var(--ink-2);font-size:14.5px;}
+
+/* privacy section */
+.privacy{background:#fff;border-radius:24px;padding:56px 36px;margin-bottom:72px;box-shadow:0 2px 12px rgba(20,60,120,.08);}
+.privacy-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+.pcard{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,#f4f9ff,#eaf3ff);border:1px solid #dbe9fb;border-radius:16px;padding:20px;}
+.pcard .pico{font-size:26px;flex:0 0 auto;}
+.pcard h4{font-size:16px;margin-bottom:4px;color:var(--ink);}
+.pcard p{color:var(--ink-2);font-size:13.5px;}
 
 /* download band */
 .band{background:linear-gradient(135deg,var(--blue-light),var(--blue));border-radius:24px;padding:56px 32px;text-align:center;color:#fff;margin-bottom:72px;}
@@ -67,6 +85,9 @@ footer a{color:var(--blue);}
   .stats{grid-template-columns:repeat(2,1fr);}
   .grid{grid-template-columns:1fr;}
   .hero h1{font-size:30px;}
+  .shot{flex-direction:column;gap:28px;}
+  .shot.reverse{flex-direction:column;}
+  .privacy-grid{grid-template-columns:1fr;}
 }
 </style>
 </head>
@@ -81,21 +102,40 @@ footer a{color:var(--blue);}
 
 <header class="hero wrap">
   <img src="logo.png" alt="逸夫AI输入法">
-  <h1>动口不动手,<em>离线</em>也能说得很准</h1>
-  <p class="sub">语音输入为主 · 拼音输入为辅 · 模型内置装完即用</p>
+  <h1>说与打,<em>全程不出手机</em></h1>
+  <p class="sub">纯本地语音输入 · 零数据上传 · 严格遵循欧盟 GDPR</p>
   <p class="meta" id="app-meta">Android 8.0 及以上 · 免费无广告</p>
   <div class="cta">
     <a class="btn big" href="https://file.newyifu.com/apk/yifuIME-v20261213-2.apk" id="dl-main">⬇ 下载 APK</a>
-    <a class="btn big ghost" href="#features">了解功能</a>
+    <a class="btn big ghost" href="#privacy">了解隐私设计</a>
   </div>
 </header>
 
 <div class="wrap stats">
-  <div class="stat"><b>100%</b><span>离线运行 不联网</span></div>
-  <div class="stat"><b>0</b><span>语音上传 隐私无忧</span></div>
+  <div class="stat"><b>100%</b><span>纯本地识别 不联网</span></div>
+  <div class="stat"><b>0</b><span>语音与词库上传</span></div>
   <div class="stat"><b>0</b><span>广告 内无推广</span></div>
-  <div class="stat"><b>2</b><span>输入模式 语音+拼音</span></div>
+  <div class="stat"><b>GDPR</b><span>欧盟隐私规范设计</span></div>
 </div>
+
+<section class="wrap" id="preview">
+  <div class="section-title">
+    <div class="tag">PREVIEW</div>
+    <h2>应用预览</h2>
+    <p>三步引导,一分钟上手</p>
+  </div>
+  <div class="shot">
+    <div class="text">
+      <h3>新手引导 · 清晰三步</h3>
+      <p>首次安装自动进入设置向导:启用输入法 → 设为默认 → 开始使用,每一步直达系统设置,不迷路。</p>
+      <p>向导最后一页直接讲清最常用的操作:中/英胶囊键一键切换语言,空格上的麦克风长按即说。</p>
+      <p>浅蓝白界面与系统融为一体,界面语言跟随系统,老人小孩都能一次装好。</p>
+    </div>
+    <div class="pic">
+      <div class="phone"><img src="screenshot-setup.png" alt="逸夫AI输入法 新手引导截图:启用输入法"></div>
+    </div>
+  </div>
+</section>
 
 <section class="wrap" id="features">
   <div class="section-title">
@@ -106,28 +146,28 @@ footer a{color:var(--blue);}
   <div class="grid">
     <div class="card">
       <div class="ico">🎙️</div>
-      <h3>离线语音输入</h3>
-      <p>内置 SenseVoice 本地大模型,地铁、飞机、山区没网照样精准转写,说完即上屏。</p>
+      <h3>纯本地语音识别</h3>
+      <p>SenseVoice 大模型随 APK 内置,语音转写全程在手机上完成。地铁、飞机、山区没网照样精准上屏。</p>
     </div>
     <div class="card">
       <div class="ico">🔒</div>
-      <h3>隐私优先</h3>
-      <p>语音识别全程在手机本地完成,录音不上传、不存云端,说什么只有你自己知道。</p>
+      <h3>零上传 零联网</h3>
+      <p>语音、按键、剪贴板绝不上传云端;识别过程不发起任何网络请求,断网状态就是它最好的隐私证明。</p>
     </div>
     <div class="card">
-      <div class="ico">⚡</div>
-      <h3>装完即用</h3>
-      <p>模型随 APK 内置,无需联网下载语言包,安装完成打开就能用,零等待。</p>
+      <div class="ico">🧠</div>
+      <h3>本地智能纠错</h3>
+      <p>高频同音错词自动纠正(帐号→账号、在次→再次、迫不及待…),纠错规则全部本地运行,不传一个字。</p>
     </div>
     <div class="card">
-      <div class="ico">⌨️</div>
-      <h3>语音为主 拼音为辅</h3>
-      <p>开会、图书馆等安静场合一键切回拼音键盘,两种输入方式无缝衔接。</p>
+      <div class="ico">🔣</div>
+      <h3>中英胶囊切换</h3>
+      <p>「中/英」胶囊按钮一键换语言,当前语言高亮显示,切到哪一目了然;长按还能唤出完整输入法列表。</p>
     </div>
     <div class="card">
       <div class="ico">🎛️</div>
-      <h3>普通 / 专家双模式</h3>
-      <p>常用设置一眼可见,进阶调优项收进专家模式,界面清爽不打扰。</p>
+      <h3>双模式设置</h3>
+      <p>常用设置一眼可见,进阶调优收进专家模式。界面清爽不打扰,老人小孩也能轻松用。</p>
     </div>
     <div class="card">
       <div class="ico">🆓</div>
@@ -137,18 +177,58 @@ footer a{color:var(--blue);}
   </div>
 </section>
 
+<section class="wrap" id="privacy">
+  <div class="privacy">
+    <div class="section-title">
+      <div class="tag">PRIVACY</div>
+      <h2>安全与隐私承诺</h2>
+      <p>你的全部输入习惯、词汇、密码,都被严格留在手机里</p>
+    </div>
+    <div class="privacy-grid">
+      <div class="pcard">
+        <div class="pico">🛡️</div>
+        <div>
+          <h4>安全边界比肩系统输入法</h4>
+          <p>所有数据仅存于应用私有沙盒,与系统自带输入法同级的隔离保护,其他应用无法读取。</p>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pico">🇪🇺</div>
+        <div>
+          <h4>严格遵循欧盟 GDPR</h4>
+          <p>按数据最小化、目的限定、可删除原则设计:不收集个人信息,卸载即彻底清除全部数据。</p>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pico">⌨️</div>
+        <div>
+          <h4>输入习惯不上传</h4>
+          <p>词库、词频、联想记录全部留在本机,不参与任何云端训练或统计,学得再多也只在你手机里。</p>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pico">🔑</div>
+        <div>
+          <h4>密码零收集</h4>
+          <p>密码框输入不记录、不上报、不做任何分析,连语音识别也不会在你不说的时候监听。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="wrap" id="download">
   <div class="band">
     <h2>立即下载体验</h2>
-    <p id="dl-meta">免费 · 无广告 · Android 8.0 及以上</p>
+    <p id="dl-meta">纯本地 · 零上传 · 免费无广告 · Android 8.0 及以上</p>
     <a class="btn" href="https://file.newyifu.com/apk/yifuIME-v20261213-2.apk" id="dl-btn">⬇ 下载 APK 安装包</a>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <p>逸夫AI输入法 · 让输入回归自然</p>
-    <p><a href="https://github.com/nyf5545691/local-voice-ime">开源仓库</a> · <a href="https://file.newyifu.com/">逸夫文件管理</a></p>
+    <p>逸夫AI输入法 · 让输入回归自然,让隐私留在本地</p>
+    <p><a href="https://github.com/nyf5545691/local-voice-ime/blob/main/docs/PRIVACY.md">隐私说明</a> · <a href="https://github.com/nyf5545691/local-voice-ime">开源仓库</a> · <a href="https://file.newyifu.com/">逸夫文件管理</a></p>
   </div>
 </footer>
 
