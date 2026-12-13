@@ -369,10 +369,16 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             is FcitxEvent.IMChangeEvent -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                     val im = event.data.uniqueName
-                    val subtype = SubtypeManager.subtypeOf(im) ?: return
-                    skipNextSubtypeChange = im
-                    // [^1]: notify system that input method subtype has changed
-                    switchInputMethod(InputMethodUtil.componentName, subtype)
+                    val subtype = SubtypeManager.subtypeOf(im)
+                    // Only sync the system when the target fcitx5 input method is the one
+                    // exposed to the system IME picker (single-entry). Internal Chinese/
+                    // English switching (e.g. via the lang switch key) keeps the system
+                    // subtype untouched, so the picker never shows per-method rows.
+                    if (subtype != null && subtype === SubtypeManager.systemSubtype) {
+                        skipNextSubtypeChange = im
+                        // [^1]: notify system that input method subtype has changed
+                        switchInputMethod(InputMethodUtil.componentName, subtype)
+                    }
                 }
                 if (inputDeviceMgr.evaluateOnInputMethodActivate()) {
                     showStatusIcon(StatusIconMapping.fromEntry(event.data))

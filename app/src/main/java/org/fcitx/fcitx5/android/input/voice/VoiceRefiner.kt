@@ -154,7 +154,10 @@ object VoiceRefiner {
             val elapsed = SystemClock.elapsedRealtime() - t0
             val audioMs = samples.size * 1000L / VoiceEngine.SAMPLE_RATE
             Timber.d("Voice refine: audio=${audioMs}ms elapsed=${elapsed}ms")
-            text.trim()
+            val trimmed = text.trim()
+            if (AppPrefs.getInstance().voiceInput.voiceCorrect.getValue())
+                TextCorrector.correct(trimmed)
+            else trimmed
         }
     }
 

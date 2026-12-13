@@ -355,6 +355,9 @@
     <string name="voice_refining">Refining…</string>
     <string name="voice_refine">High-accuracy refinement</string>
     <string name="voice_refine_summary">Re-check dictated text with the high-accuracy model and correct it in place. Accuracy is preserved in Battery Saver; previews update less often.</string>
+
+    <string name="voice_correct">Smart word correction</string>
+    <string name="voice_correct_summary">Fix common homophone mistakes in dictated text automatically (e.g. 帐号→账号). Conservative rules only; turn off if a correction ever misfires.</string>
     <string name="voice_tuned">Use the fine-tuned model</string>
     <string name="voice_tuned_summary">Recognize speech with the fine-tuned model instead of the standard one.</string>
     <string name="voice_privacy_title">Recognition runs on this phone</string>

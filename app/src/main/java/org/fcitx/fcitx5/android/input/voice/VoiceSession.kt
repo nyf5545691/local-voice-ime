@@ -185,7 +185,8 @@ class VoiceSession(
         val text = VoiceEngine.transcribe(context, samples)
         decodes++
         slowestDecodeMs = maxOf(slowestDecodeMs, SystemClock.elapsedRealtime() - t0)
-        return text
+        val prefs = org.fcitx.fcitx5.android.data.prefs.AppPrefs.getInstance().voiceInput
+        return if (prefs.voiceCorrect.getValue()) TextCorrector.correct(text) else text
     }
 
     /**

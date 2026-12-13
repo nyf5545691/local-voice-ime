@@ -348,6 +348,9 @@
     <string name="voice_refining">精修中…</string>
     <string name="voice_refine">高精度精修</string>
     <string name="voice_refine_summary">用高精度模型複核語音輸入的文字並原地修正。開啟省電模式或裝置過熱時暫停。</string>
+
+    <string name="voice_correct">智能糾錯</string>
+    <string name="voice_correct_summary">自動修正語音識別中的常見同音錯別字(如 帳號→賬號、在次→再次)。規則保守,如出現誤改可在此關閉。</string>
     <string name="voice_tuned">使用微調模型</string>
     <string name="voice_tuned_summary">用微調模型代替標準模型辨識語音。</string>
     <string name="voice_privacy_title">辨識在本機完成</string>
