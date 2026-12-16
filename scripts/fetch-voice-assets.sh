@@ -52,9 +52,53 @@ fetch() {
     mv "$dest.part" "$dest"
 }
 
-fetch "$RELEASES/v$SHERPA_VERSION/sherpa-onnx-$SHERPA_VERSION.aar" \
-    voice/libs/sherpa-onnx.aar \
-    633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+# The upstream aar bundles its own libonnxruntime.so, which collides with
+# com.microsoft.onnxruntime:onnxruntime-android (app/build.gradle.kts, packaging pickFirsts).
+# We strip it so ORT is provided exactly once by the Microsoft artifact (its C API is
+# versioned and backwards compatible, so it also serves sherpa-onnx's JNI layer).
+# SHERPA_AAR_SHA below is therefore NOT the upstream checksum; it pins the stripped aar.
+strip_sherpa_aar() {
+    # <official-aar> <output-aar>: remove jni/*/libonnxruntime.so, deterministically
+    local py
+    py=$(command -v python3 || command -v python || true)
+    if [[ -z $py ]]; then
+        echo "python is required to strip libonnxruntime.so from the sherpa-onnx aar" >&2
+        return 1
+    fi
+    "$py" - "$1" "$2" <<'PYEOF'
+import sys, zipfile
+src, dst = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
+    for item in zin.infolist():
+        if item.filename.startswith("jni/") and item.filename.endswith("/libonnxruntime.so"):
+            continue
+        zi = zipfile.ZipInfo(item.filename, date_time=(1980, 1, 1, 0, 0, 0))
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        zi.external_attr = item.external_attr
+        zi.create_system = 3
+        zout.writestr(zi, zin.read(item.filename))
+assert zipfile.ZipFile(dst).testzip() is None
+PYEOF
+}
+
+SHERPA_AAR=voice/libs/sherpa-onnx.aar
+if [[ -f $SHERPA_AAR && $(sha256 "$SHERPA_AAR") == "bb2f037afe6f45b42bc6678715e3eea75fa9a28f87453e9ff582ccc2307dc9a7" ]]; then
+    echo "ok       $SHERPA_AAR"
+else
+    mkdir -p voice/libs
+    # download the official aar, verify it against upstream, then strip ORT out of it
+    fetch "$RELEASES/v$SHERPA_VERSION/sherpa-onnx-$SHERPA_VERSION.aar" \
+        "$SHERPA_AAR.orig" \
+        633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+    strip_sherpa_aar "$SHERPA_AAR.orig" "$SHERPA_AAR"
+    actual=$(sha256 "$SHERPA_AAR")
+    if [[ $actual != "bb2f037afe6f45b42bc6678715e3eea75fa9a28f87453e9ff582ccc2307dc9a7" ]]; then
+        echo "stripped aar checksum mismatch: expected bb2f037afe6f45b42bc6678715e3eea75fa9a28f87453e9ff582ccc2307dc9a7, got $actual" >&2
+        exit 1
+    fi
+    rm -f "$SHERPA_AAR.orig"
+    echo "ok       $SHERPA_AAR (libonnxruntime.so stripped)"
+fi
 
 fetch "$RELEASES/asr-models/silero_vad_v5.onnx" \
     voice/assets/voice/silero_vad.onnx \
