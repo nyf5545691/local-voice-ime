@@ -45,7 +45,16 @@ jobs:
 
       # unit tests, debug build, and the check that network use stays limited to model downloads
       - name: Check
-        run: set -o pipefail && ./scripts/check.sh 2>&1 | tee check.log
+        run: |
+          ./scripts/check.sh 2>&1 | tee check.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            # surface the log tail as error annotations (readable via the API without auth)
+            tail -n 15 check.log | cut -c1-300 | while IFS= read -r line; do
+              echo "::error::${line//\`/\'}"
+            done
+          fi
+          exit "$rc"
 
       - name: Upload check log
         if: always()
