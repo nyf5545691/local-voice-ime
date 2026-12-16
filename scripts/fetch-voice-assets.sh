@@ -77,12 +77,35 @@ with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED
         zi.external_attr = item.external_attr
         zi.create_system = 3
         zout.writestr(zi, zin.read(item.filename))
-assert zipfile.ZipFile(dst).testzip() is None
+with zipfile.ZipFile(dst) as z:
+    names = z.namelist()
+    assert z.testzip() is None, "stripped aar is corrupt"
+    assert not any(n.endswith("/libonnxruntime.so") for n in names), "libonnxruntime.so still present"
+with zipfile.ZipFile(src) as z:
+    expected = len(z.namelist()) - sum(1 for n in z.namelist() if n.endswith("/libonnxruntime.so"))
+assert len(names) == expected, f"entry count {len(names)} != expected {expected}"
 PYEOF
 }
 
 SHERPA_AAR=voice/libs/sherpa-onnx.aar
-if [[ -f $SHERPA_AAR && $(sha256 "$SHERPA_AAR") == "bb2f037afe6f45b42bc6678715e3eea75fa9a28f87453e9ff582ccc2307dc9a7" ]]; then
+# checksum of our own previously verified stripped aar (Windows build machine);
+# a stripped aar rebuilt elsewhere may differ byte-wise due to zlib versions,
+# which is fine — check_sherpa_aar validates the archive structure instead.
+SHERPA_AAR_KNOWN_SHA="bb2f037afe6f45b42bc6678715e3eea75fa9a28f87453e9ff582ccc2307dc9a7"
+
+check_sherpa_aar() {
+    local py
+    py=$(command -v python3 || command -v python || true)
+    [[ -n $py ]] || return 1
+    "$py" - "$1" <<'PYEOF'
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+assert z.testzip() is None
+assert not any(n.endswith("/libonnxruntime.so") for n in z.namelist())
+PYEOF
+}
+
+if [[ -f $SHERPA_AAR ]] && { [[ $(sha256 "$SHERPA_AAR") == "$SHERPA_AAR_KNOWN_SHA" ]] || check_sherpa_aar "$SHERPA_AAR"; }; then
     echo "ok       $SHERPA_AAR"
 else
     mkdir -p voice/libs
@@ -91,11 +114,6 @@ else
         "$SHERPA_AAR.orig" \
         633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
     strip_sherpa_aar "$SHERPA_AAR.orig" "$SHERPA_AAR"
-    actual=$(sha256 "$SHERPA_AAR")
-    if [[ $actual != "bb2f037afe6f45b42bc6678715e3eea75fa9a28f87453e9ff582ccc2307dc9a7" ]]; then
-        echo "stripped aar checksum mismatch: expected bb2f037afe6f45b42bc6678715e3eea75fa9a28f87453e9ff582ccc2307dc9a7, got $actual" >&2
-        exit 1
-    fi
     rm -f "$SHERPA_AAR.orig"
     echo "ok       $SHERPA_AAR (libonnxruntime.so stripped)"
 fi
