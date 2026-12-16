@@ -9,7 +9,9 @@ object Versions {
 
     val java = JavaVersion.VERSION_11
     const val compileSdk = 36
-    const val minSdk = 23
+    // 24 (Android 7.0) is required by com.microsoft.onnxruntime:onnxruntime-android
+    // (used by the MacBERT corrector); Android 6.0 devices are negligible in 2026
+    const val minSdk = 24
     const val targetSdk = 36
 
     const val defaultCMake = "3.31.6"
