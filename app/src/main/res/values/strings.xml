@@ -361,7 +361,12 @@
 
     <string name="voice_correct">Smart word correction</string>
     <string name="voice_correct_summary">Fix common homophone mistakes in dictated text automatically (e.g. 帐号→账号). Conservative rules only; turn off if a correction ever misfires.</string>
-    <string name="voice_tuned">Use the fine-tuned model</string>
+
+    <string name="voice_ai_correct">AI refine</string>
+        <string name="voice_ai_correct_summary">Second pass with the local MacBERT model: rewrite homophone mistakes from the whole sentence. Needs the MacBERT model downloaded first.</string>
+        <string name="voice_model_macbert">MacBERT refine model</string>
+        <string name="voice_model_macbert_summary">~100 MB on-device AI model; fixes wrong characters rule tables miss, by reading the whole sentence</string>
+        <string name="voice_tuned">Use the fine-tuned model</string>
     <string name="voice_tuned_summary">Recognize speech with the fine-tuned model instead of the standard one.</string>
     <string name="voice_privacy_title">Recognition runs on this phone</string>
     <string name="voice_privacy_summary">Audio and text never leave it. The app goes online only when you ask it to: here, to download a speech model or to look for a newer one.</string>

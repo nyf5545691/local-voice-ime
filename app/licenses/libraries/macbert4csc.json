@@ -1,0 +1,11 @@
+{
+    "uniqueId": "shibing624/macbert4csc-base-chinese",
+    "artifactVersion": "int8 ONNX (Xenova export)",
+    "description": "MacBERT4CSC Chinese spelling correction model by shibing624 (fine-tuned MacBERT from HFL). Exported to ONNX and quantized to int8 by Xenova (Hugging Face) for on-device inference; distributed from the project's own download station. Used as the optional whole-sentence AI corrector for dictated text.",
+    "name": "MacBERT4CSC (AI correction model)",
+    "website": "https://huggingface.co/shibing624/macbert4csc-base-chinese",
+    "tag": "native",
+    "licenses": [
+        "Apache-2.0"
+    ]
+}

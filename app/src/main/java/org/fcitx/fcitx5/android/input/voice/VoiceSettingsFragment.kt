@@ -62,11 +62,18 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
             R.string.voice_model_accurate, R.string.voice_model_accurate_summary,
             R.string.voice_model_delete_title, R.string.voice_model_delete_message,
             VoiceRefiner::uninstall
+        ),
+        Entry(
+            { VoiceModels.MacBert },
+            R.string.voice_model_macbert, R.string.voice_model_macbert_summary,
+            R.string.voice_model_delete_title, R.string.voice_model_delete_message,
+            { VoiceModels.delete(it, VoiceModels.MacBert) }
         )
     )
 
     private val tunedEntry get() = entries[0]
     private val accurateEntry get() = entries[1]
+    private val macbertEntry get() = entries[2]
 
     private lateinit var rows: List<VoiceModelPreference>
 
@@ -75,6 +82,8 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
     private lateinit var check: Preference
 
     private lateinit var refine: Preference
+
+    private lateinit var aiCorrect: Preference
 
     private lateinit var tuned: Preference
 
@@ -117,6 +126,8 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
         val ctx = screen.context
         refine = screen.findPreference(AppPrefs.getInstance().voiceInput.voiceRefine.key)!!
         screen.removePreference(refine)
+        aiCorrect = screen.findPreference(AppPrefs.getInstance().voiceInput.voiceAiCorrect.key)!!
+        screen.removePreference(aiCorrect)
         tuned = screen.findPreference(AppPrefs.getInstance().voiceInput.voiceTuned.key)!!
         screen.removePreference(tuned)
         val keep = screen.findPreference<TwoStatePreference>(
@@ -217,8 +228,10 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
             // each still carries its position in the list it was created in
             tuned.order = 0
             refine.order = 1
+            aiCorrect.order = 2
             addPreference(tuned)
             addPreference(refine)
+            addPreference(aiCorrect)
         }
         screen.addCategory(R.string.voice_samples) {
             isIconSpaceReserved = false
@@ -249,6 +262,7 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
                     row.state = it
                     // the refinement switch only makes sense with its model on the device
                     if (entry === accurateEntry) refine.isEnabled = it == State.Installed
+                    if (entry === macbertEntry) aiCorrect.isEnabled = it == State.Installed
                 }
             }
         }

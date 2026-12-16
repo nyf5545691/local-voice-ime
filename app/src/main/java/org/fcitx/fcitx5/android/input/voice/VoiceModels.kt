@@ -113,6 +113,30 @@ object VoiceModels {
         )
     )
 
+    /**
+     * MacBERT4CSC, int8 ONNX: the on-device AI corrector that rewrites homophone
+     * mistakes from the whole-sentence context ([MacBertCorrector]), beyond what the
+     * rule table of [TextCorrector] can cover. Exported from
+     * https://huggingface.co/shibing624/macbert4csc-base-chinese (Apache-2.0) by
+     * Xenova, mirrored on our own download station.
+     */
+    val MacBert = VoiceModel(
+        id = "macbert4csc-int8",
+        name = "MacBERT 智能精修",
+        host = "file.newyifu.com",
+        baseUrl = "/models/",
+        files = listOf(
+            VoiceModel.File(
+                "model_int8.onnx", 103126077,
+                "11fd06011b1381bcb2f5ac1cd9c208d502ce652876c79c2903bcd786e0bfb97b"
+            ),
+            VoiceModel.File(
+                "vocab.txt", 109540,
+                "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+            )
+        )
+    )
+
     /** The models the user can download; the built-in [SenseVoice] is not among them. */
     val all = listOf(SenseVoiceTuned.model(), FireRedAsr2)
 

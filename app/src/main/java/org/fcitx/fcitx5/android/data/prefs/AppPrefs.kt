@@ -343,6 +343,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         val voiceCorrect = switch(
             R.string.voice_correct, "voice_correct", true, R.string.voice_correct_summary
         )
+        val voiceAiCorrect = switch(
+            R.string.voice_ai_correct, "voice_ai_correct", true, R.string.voice_ai_correct_summary
+        )
         val voiceTuned = switch(
             R.string.voice_tuned, "voice_tuned", true, R.string.voice_tuned_summary
         )

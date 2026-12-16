@@ -64,6 +64,14 @@ android {
         noCompress += "onnx"
     }
 
+    packaging {
+        jniLibs {
+            // sherpa-onnx.aar no longer ships libonnxruntime.so (stripped); keep the
+            // belt-and-braces rule in case a dependency resurrects a second copy
+            pickFirsts += "**/libonnxruntime.so"
+        }
+    }
+
     // The voice assets live outside of src/main/assets, because everything in there is listed
     // in descriptor.json and copied to the app's data directory on first run; the speech
     // runtime and the bundled model are read straight from the APK instead.
@@ -135,6 +143,10 @@ dependencies {
     implementation(project(":lib:common"))
     // on-device speech recognition (sherpa-onnx + onnxruntime)
     implementation(files(voiceRuntime))
+    // on-device AI text correction (MacBERT4CSC int8 ONNX); its libonnxruntime.so also
+    // serves sherpa-onnx (the C API is versioned and backward compatible), so the copy
+    // inside sherpa-onnx.aar was stripped to avoid a duplicate-native-library clash
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     implementation(libs.kotlinx.coroutines)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.activity)

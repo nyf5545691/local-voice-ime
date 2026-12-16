@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.voice
 
 import android.content.Context
 import android.os.SystemClock
+import com.k2fsa.sherpa.onnx.HomophoneReplacerConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
 import com.k2fsa.sherpa.onnx.OfflineRecognizer
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig
@@ -109,6 +110,41 @@ object VoiceEngine {
         VoiceModelLoad.run(needed) { load(context) }
     }
 
+    /**
+     * Extract the bundled homophone-replacer files to private storage and
+     * return their config. Absolute file paths work regardless of whether the
+     * active model is bundled (assets) or downloaded (files dir).
+     */
+    private fun homophoneReplacerConfig(context: Context): HomophoneReplacerConfig {
+        val outDir = File(context.filesDir, "voice/hr")
+        val names = listOf("lexicon.txt", "replace.fst")
+        try {
+            outDir.mkdirs()
+            val assets = context.applicationContext.assets
+            for (name in names) {
+                val out = File(outDir, name)
+                var stale = !out.exists()
+                if (!stale) {
+                    assets.open("voice/hr/$name").use { input ->
+                        stale = input.available().toLong() != out.length()
+                    }
+                }
+                if (stale) {
+                    assets.open("voice/hr/$name").use { input ->
+                        out.outputStream().use { output -> input.copyTo(output) }
+                    }
+                }
+            }
+        } catch (e: Throwable) {
+            Timber.w(e, "homophone replacer assets unavailable; running without it")
+            return HomophoneReplacerConfig()
+        }
+        return HomophoneReplacerConfig(
+            lexicon = File(outDir, "lexicon.txt").absolutePath,
+            ruleFsts = File(outDir, "replace.fst").absolutePath
+        )
+    }
+
     // must be called on the engine thread
     private fun load(context: Context) {
         touch()
@@ -134,7 +170,10 @@ object VoiceEngine {
                 tokens = path("tokens.txt"),
                 numThreads = numThreads,
                 provider = "cpu"
-            )
+            ),
+            // homophone replacer: pronunciation -> word forcing at decode time,
+            // catches every homophone spelling of the curated safe words
+            hr = homophoneReplacerConfig(context)
         )
         recognizer = OfflineRecognizer(assets, config)
         loaded = model

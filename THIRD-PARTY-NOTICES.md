@@ -16,6 +16,9 @@ column for components whose license markings need care.
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) — speech inference runtime (Apache-2.0 AAR, also used for VAD) | Xiaomi Corporation / k2-fsa contributors | 1.13.8 | Apache-2.0 | contains [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) |
 | [Silero VAD](https://github.com/snakers4/silero-vad) v5 — voice activity detection model | Silero Team | v5 | MIT | |
 | [SenseVoice Small](https://github.com/FunAudioLLM/SenseVoice) (int8, 2024-07-17) — speech recognition model, **bundled** | FunAudioLLM, Alibaba Group | 2024-07-17 | Apache-2.0, MIT | see [License notes for SenseVoice](#license-notes-for-sensevoice) |
+| [MacBERT4CSC](https://huggingface.co/shibing624/macbert4csc-base-chinese) (int8 ONNX) — optional whole-sentence AI correction model | shibing624 (model), Xenova (ONNX export) | 2024-01 | Apache-2.0 | download from the project's own station |
+| [jieba word list](https://github.com/fxsjy/jieba) — two-character word subset used as the AI-correction gate dictionary, **bundled** | Sun Junyi | dict.txt | MIT | |
+| [ONNX Runtime (Android Java API)](https://github.com/microsoft/onnxruntime) — inference runtime for the AI correction model | Microsoft | 1.22.0 | MIT | its `libonnxruntime.so` also serves sherpa-onnx |
 
 ### Input method engine (forked from fcitx5-android)
 

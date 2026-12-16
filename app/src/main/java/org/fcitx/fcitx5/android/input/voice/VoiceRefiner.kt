@@ -155,9 +155,10 @@ object VoiceRefiner {
             val audioMs = samples.size * 1000L / VoiceEngine.SAMPLE_RATE
             Timber.d("Voice refine: audio=${audioMs}ms elapsed=${elapsed}ms")
             val trimmed = text.trim()
-            if (AppPrefs.getInstance().voiceInput.voiceCorrect.getValue())
+            val base = if (AppPrefs.getInstance().voiceInput.voiceCorrect.getValue())
                 TextCorrector.correct(trimmed)
             else trimmed
+            MacBertCorrector.correctBlocking(context, base)
         }
     }
 

@@ -1,0 +1,11 @@
+{
+    "uniqueId": "fxsjy/jieba",
+    "artifactVersion": "dict.txt (master, 2026-12)",
+    "description": "The two-character word subset of jieba's Chinese word-frequency dictionary (words with frequency >= 3), used offline as the acceptance gate for AI corrections: a proposed rewrite is kept only when the corrected pair is a word and the original pair is not.",
+    "name": "jieba word list (correction gate dictionary)",
+    "website": "https://github.com/fxsjy/jieba",
+    "tag": "native",
+    "licenses": [
+        "MIT"
+    ]
+}
