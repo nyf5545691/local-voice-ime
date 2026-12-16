@@ -49,10 +49,13 @@ jobs:
           ./scripts/check.sh 2>&1 | tee check.log
           rc=${PIPESTATUS[0]}
           if [ "$rc" -ne 0 ]; then
-            # surface the log tail as error annotations (readable via the API without auth)
-            tail -n 45 check.log | cut -c1-160 | while IFS= read -r line; do
-              echo "::error::${line//\`/\'}"
-            done
+            # surface the real error lines as annotations (readable via the API without auth);
+            # curl progress noise is stripped and only error-pattern lines are emitted
+            grep -vE '^#=#|^ *$' check.log \
+              | grep -E 'FAILURE|Could not|What went wrong|Caused by|Execution failed|error:|^> ' \
+              | head -n 10 | while IFS= read -r line; do
+                echo "::error::${line:0:150}"
+              done
           fi
           exit "$rc"
 
