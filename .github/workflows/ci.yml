@@ -49,11 +49,10 @@ jobs:
           ./scripts/check.sh 2>&1 | tee check.log
           rc=${PIPESTATUS[0]}
           if [ "$rc" -ne 0 ]; then
-            # surface the real error lines as annotations (readable via the API without auth);
-            # curl progress noise is stripped and only error-pattern lines are emitted
-            grep -vE '^#=#|^ *$' check.log \
-              | grep -E 'FAILURE|Could not|What went wrong|Caused by|Execution failed|error:|^> ' \
-              | head -n 10 | while IFS= read -r line; do
+            # surface the cause section as annotations (readable via the API without auth);
+            # everything after "* What went wrong:" up to the "* Try:" footer is the reason
+            awk '/^\* What went wrong:/{f=1} /^\* Try:/{f=0} f' check.log \
+              | grep -vE '^ *$' | head -n 9 | while IFS= read -r line; do
                 echo "::error::${line:0:150}"
               done
           fi
