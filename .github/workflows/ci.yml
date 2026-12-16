@@ -48,15 +48,24 @@ jobs:
         run: |
           ./scripts/check.sh 2>&1 | tee check.log
           rc=${PIPESTATUS[0]}
-          if [ "$rc" -ne 0 ]; then
-            # surface the cause section as annotations (readable via the API without auth);
-            # everything after "* What went wrong:" up to the "* Try:" footer is the reason
-            awk '/^\* What went wrong:/{f=1} /^\* Try:/{f=0} f' check.log \
-              | grep -vE '^ *$' | head -n 9 | while IFS= read -r line; do
-                echo "::error::${line:0:150}"
-              done
-          fi
           exit "$rc"
+
+      - name: Annotate failure cause
+        if: failure()
+        run: |
+          # each step gets its own 10-annotation quota on the check run
+          awk '/^\* What went wrong:/{f=1} /^\* Try:/{f=0} f' check.log \
+            | grep -vE '^ *$' | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line:0:150}"
+            done
+
+      - name: Annotate searched locations
+        if: failure()
+        run: |
+          grep -A 10 'Searched in the following locations:' check.log \
+            | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line:0:150}"
+            done
 
       - name: Upload check log
         if: always()
