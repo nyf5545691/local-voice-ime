@@ -8,6 +8,11 @@ pluginManagement {
             maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
             maven { url = uri("https://maven.aliyun.com/repository/google") }
             maven { url = uri("https://maven.aliyun.com/repository/public") }
+        } else {
+            // Maven Central rate-limits shared GitHub Actions runner IPs (HTTP 429),
+            // so on CI resolve the central artifacts from Google's official mirror,
+            // which is fast and unmetered from Actions runners.
+            maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         }
         gradlePluginPortal()
         google()
@@ -26,6 +31,9 @@ dependencyResolutionManagement {
         if (System.getenv("CI") == null) {
             maven { url = uri("https://maven.aliyun.com/repository/google") }
             maven { url = uri("https://maven.aliyun.com/repository/public") }
+        } else {
+            // see pluginManagement above: Maven Central 429s Actions runner IPs
+            maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         }
         google()
         mavenCentral()

@@ -10,6 +10,10 @@ dependencyResolutionManagement {
             maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
             maven { url = uri("https://maven.aliyun.com/repository/google") }
             maven { url = uri("https://maven.aliyun.com/repository/public") }
+        } else {
+            // Maven Central rate-limits shared GitHub Actions runner IPs (HTTP 429);
+            // use Google's official central mirror instead on CI.
+            maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }
         }
         google()
         mavenCentral()
