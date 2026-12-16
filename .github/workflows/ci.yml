@@ -53,6 +53,8 @@ jobs:
         with:
           name: check-log
           path: check.log
+
+      - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
           name: local-voice-ime-debug
