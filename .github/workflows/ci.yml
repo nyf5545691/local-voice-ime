@@ -45,9 +45,14 @@ jobs:
 
       # unit tests, debug build, and the check that network use stays limited to model downloads
       - name: Check
-        run: ./scripts/check.sh
+        run: set -o pipefail && ./scripts/check.sh 2>&1 | tee check.log
 
-      - name: Upload APK
+      - name: Upload check log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: check-log
+          path: check.log
         uses: actions/upload-artifact@v7
         with:
           name: local-voice-ime-debug
