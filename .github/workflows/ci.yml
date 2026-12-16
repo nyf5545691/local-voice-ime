@@ -67,6 +67,18 @@ jobs:
               echo "::error::${line:0:150}"
             done
 
+      - name: Diagnose repo reachability
+        if: failure()
+        run: |
+          for url in \
+            "https://repo1.maven.org/maven2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.10/com.google.devtools.ksp.gradle.plugin-2.3.10.pom" \
+            "https://plugins.gradle.org/m2/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.10/com.google.devtools.ksp.gradle.plugin-2.3.10.pom" \
+            "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml" \
+            "https://maven.aliyun.com/repository/gradle-plugin/com/google/devtools/ksp/com.google.devtools.ksp.gradle.plugin/2.3.10/com.google.devtools.ksp.gradle.plugin-2.3.10.pom"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$url" || echo curl-error)
+            echo "::error::$code ${url:0:120}"
+          done
+
       - name: Upload check log
         if: always()
         uses: actions/upload-artifact@v7

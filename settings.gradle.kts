@@ -1,9 +1,14 @@
 pluginManagement {
+    // The Aliyun mirrors exist for the local build host on CN network. GitHub Actions
+    // runners sit overseas where the mirrors are slow and have been observed to break
+    // plugin resolution entirely, so only use them when not running on CI.
     includeBuild("build-logic")
     repositories {
-        maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
-        maven { url = uri("https://maven.aliyun.com/repository/google") }
-        maven { url = uri("https://maven.aliyun.com/repository/public") }
+        if (System.getenv("CI") == null) {
+            maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
+            maven { url = uri("https://maven.aliyun.com/repository/google") }
+            maven { url = uri("https://maven.aliyun.com/repository/public") }
+        }
         gradlePluginPortal()
         google()
         mavenCentral()
@@ -18,8 +23,10 @@ dependencyResolutionManagement {
         // slow or unreachable from this build host (CN network). Order matters:
         // the first hit wins, google() and mavenCentral() stay as fallbacks for
         // anything the mirrors have not synced yet.
-        maven { url = uri("https://maven.aliyun.com/repository/google") }
-        maven { url = uri("https://maven.aliyun.com/repository/public") }
+        if (System.getenv("CI") == null) {
+            maven { url = uri("https://maven.aliyun.com/repository/google") }
+            maven { url = uri("https://maven.aliyun.com/repository/public") }
+        }
         google()
         mavenCentral()
     }
