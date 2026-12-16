@@ -175,7 +175,19 @@ object VoiceEngine {
             // catches every homophone spelling of the curated safe words
             hr = homophoneReplacerConfig(context)
         )
-        recognizer = OfflineRecognizer(assets, config)
+        // the homophone replacer must never take recognition down with it: if the
+        // replacer's lexicon or rule fst upsets sherpa's loader, retry without it and
+        // let the rule table and MacBERT corrector still do their job
+        recognizer = if (config.hr == HomophoneReplacerConfig()) {
+            OfflineRecognizer(assets, config)
+        } else {
+            try {
+                OfflineRecognizer(assets, config)
+            } catch (e: Throwable) {
+                Timber.w(e, "voice load with homophone replacer failed; retrying without it")
+                OfflineRecognizer(assets, config.copy(hr = HomophoneReplacerConfig()))
+            }
+        }
         loaded = model
         Timber.i("Voice recognizer ${model.id} loaded in ${SystemClock.elapsedRealtime() - t0} ms")
     }

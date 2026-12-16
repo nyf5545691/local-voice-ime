@@ -144,9 +144,12 @@ dependencies {
     // on-device speech recognition (sherpa-onnx + onnxruntime)
     implementation(files(voiceRuntime))
     // on-device AI text correction (MacBERT4CSC int8 ONNX); its libonnxruntime.so also
-    // serves sherpa-onnx (the C API is versioned and backward compatible), so the copy
-    // inside sherpa-onnx.aar was stripped to avoid a duplicate-native-library clash
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+    // serves sherpa-onnx. Version MUST match sherpa-onnx's ORT build (1.28.x): sherpa's
+    // JNI/C-API reference OrtGetApiBase under an ELF symbol version (VERS_1.28.2, patched
+    // to VERS_1.28.0 by fetch-voice-assets.sh), and the Android linker refuses to resolve
+    // a versioned symbol against a .so that defines a different version tag - a 1.22.0
+    // provider made every sherpa model load fail on device (v20261216 regression).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
     implementation(libs.kotlinx.coroutines)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.activity)

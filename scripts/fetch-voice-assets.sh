@@ -72,11 +72,23 @@ with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED
     for item in zin.infolist():
         if item.filename.startswith("jni/") and item.filename.endswith("/libonnxruntime.so"):
             continue
+        data = zin.read(item.filename)
+        if item.filename.startswith("jni/") and item.filename.endswith(".so"):
+            # sherpa-onnx 1.13.8 was built against ORT 1.28.2 and references
+            # OrtGetApiBase under the ELF symbol version VERS_1.28.2. The Android
+            # linker refuses to resolve a versioned symbol against a .so defining a
+            # different version tag, so any ORT Android artifact (which tags
+            # VERS_1.28.0) fails to satisfy it and every model load fails on device.
+            # 1.28.0 and 1.28.2 are patch releases with an identical C API, and the
+            # tag strings have the same length, so rewriting the version tag in the
+            # ELF dynamic string table is safe and lets the official ORT Android
+            # 1.28.0 artifact serve both sherpa-onnx and the ORT Java bindings.
+            data = data.replace(b"VERS_1.28.2\x00", b"VERS_1.28.0\x00")
         zi = zipfile.ZipInfo(item.filename, date_time=(1980, 1, 1, 0, 0, 0))
         zi.compress_type = zipfile.ZIP_DEFLATED
         zi.external_attr = item.external_attr
         zi.create_system = 3
-        zout.writestr(zi, zin.read(item.filename))
+        zout.writestr(zi, data)
 with zipfile.ZipFile(dst) as z:
     names = z.namelist()
     assert z.testzip() is None, "stripped aar is corrupt"
@@ -91,7 +103,7 @@ SHERPA_AAR=voice/libs/sherpa-onnx.aar
 # checksum of our own previously verified stripped aar (Windows build machine);
 # a stripped aar rebuilt elsewhere may differ byte-wise due to zlib versions,
 # which is fine — check_sherpa_aar validates the archive structure instead.
-SHERPA_AAR_KNOWN_SHA="bb2f037afe6f45b42bc6678715e3eea75fa9a28f87453e9ff582ccc2307dc9a7"
+SHERPA_AAR_KNOWN_SHA="f0f98844220f5f3050987a33f3295c3c0cdb0ef06084a78fcdefa04ac89da26c"
 
 check_sherpa_aar() {
     local py
