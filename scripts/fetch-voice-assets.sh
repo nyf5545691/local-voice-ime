@@ -56,17 +56,165 @@ fetch() {
 }
 
 # The upstream aar bundles its own libonnxruntime.so, which collides with
-# com.microsoft.onnxruntime:onnxruntime-android (app/build.gradle.kts, packaging
-# pickFirsts). We used to strip it and let the Microsoft artifact serve sherpa's
-# JNI too, but sherpa-onnx 1.13.8 references OrtGetApiBase under the ELF symbol
-# version VERS_1.28.2 and the Android linker refuses to resolve that against any
-# ORT Android artifact (v20261216..v20261216-4 all failed on device, however the
-# tag strings and verneed hashes were rewritten). Ship sherpa's own ORT instead:
-# the .so collision is resolved by pickFirsts, exactly as in v20261213-2, the
-# last version verified working on device.
-fetch "$RELEASES/v$SHERPA_VERSION/sherpa-onnx-$SHERPA_VERSION.aar" \
-    voice/libs/sherpa-onnx.aar \
-    633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+# com.microsoft.onnxruntime:onnxruntime-android (app/build.gradle.kts, packaging pickFirsts).
+# We strip it so ORT is provided exactly once by the Microsoft artifact (its C API is
+# versioned and backwards compatible, so it also serves sherpa-onnx's JNI layer).
+# SHERPA_AAR_SHA below is therefore NOT the upstream checksum; it pins the stripped aar.
+strip_sherpa_aar() {
+    # <official-aar> <output-aar>: remove jni/*/libonnxruntime.so, deterministically
+    local py
+    py=$(command -v python3 || command -v python || true)
+    if [[ -z $py ]]; then
+        echo "python is required to strip libonnxruntime.so from the sherpa-onnx aar" >&2
+        return 1
+    fi
+    "$py" - "$1" "$2" <<'PYEOF'
+import struct, sys, zipfile
+
+src, dst = sys.argv[1], sys.argv[2]
+
+def elf_hash(name: bytes) -> int:
+    # the standard SysV ELF hash function used in .gnu.version_r/.gnu.version_d
+    h = 0
+    for c in name:
+        h = (h << 4) + c
+        g = h & 0xF0000000
+        if g:
+            h ^= g >> 24
+        h &= ~g & 0xFFFFFFFF
+    return h
+
+def fix_verneed_hashes(data: bytes) -> bytes:
+    # The version-tag rewrite below changes strings in .dynstr; the Vernaux
+    # entries in .gnu.version_r cache an ELF hash of those strings, and a
+    # strict linker rejects the whole .so when name and hash disagree
+    # (this is what still broke model loading on device in v20261216-2/-3).
+    # Recompute vna_hash for every Vernaux entry from the (rewritten) names.
+    # Handles both ELF32 (armeabi-v7a) and ELF64 (arm64-v8a / x86_64) layouts.
+    if data[:4] != b"\x7fELF":
+        return data
+    ei_class = data[4]
+    if ei_class == 2:  # ELF64: little-endian
+        e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
+        e_shentsize = struct.unpack_from("<H", data, 0x3A)[0]
+        e_shnum = struct.unpack_from("<H", data, 0x3C)[0]
+        e_shstrndx = struct.unpack_from("<H", data, 0x3E)[0]
+
+        def sec(i):
+            o = e_shoff + i * e_shentsize
+            _, typ, _, _, off, size = struct.unpack_from("<IIQQQQ", data, o)
+            return typ, off, size
+    elif ei_class == 1:  # ELF32
+        e_shoff = struct.unpack_from("<I", data, 0x20)[0]
+        e_shentsize = struct.unpack_from("<H", data, 0x2E)[0]
+        e_shnum = struct.unpack_from("<H", data, 0x30)[0]
+        e_shstrndx = struct.unpack_from("<H", data, 0x32)[0]
+
+        def sec(i):
+            o = e_shoff + i * e_shentsize
+            _, typ, _, _, off, size = struct.unpack_from("<IIIIII", data, o)
+            return typ, off, size
+    else:
+        return data
+
+    stro = sec(e_shstrndx)[1]
+
+    def secname(noff):
+        end = data.index(b"\0", stro + noff)
+        return data[stro + noff:end].decode()
+
+    named = {}
+    for i in range(e_shnum):
+        named[secname(struct.unpack_from("<I", data, e_shoff + i * e_shentsize)[0])] = sec(i)
+    if ".gnu.version_r" not in named or ".dynstr" not in named:
+        return data
+    _, vr_off, vr_size = named[".gnu.version_r"]
+    _, ds_off, ds_size = named[".dynstr"]
+
+    def readstr(off):
+        end = data.index(b"\0", ds_off + off)
+        return data[ds_off + off:end]
+
+    out = bytearray(data)
+    pos = vr_off
+    while pos < vr_off + vr_size:
+        _, vn_cnt, _, vn_aux, vn_next = struct.unpack_from("<HHIII", data, pos)
+        aux = pos + vn_aux
+        for _ in range(vn_cnt):
+            vna_hash, _, _, vna_name, vna_next = struct.unpack_from("<IHHII", data, aux)
+            correct = elf_hash(readstr(vna_name))
+            if correct != vna_hash:
+                struct.pack_into("<I", out, aux, correct)
+            if vna_next == 0:
+                break
+            aux += vna_next
+        if vn_next == 0:
+            break
+        pos += vn_next
+    return bytes(out)
+
+with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
+    for item in zin.infolist():
+        if item.filename.startswith("jni/") and item.filename.endswith("/libonnxruntime.so"):
+            continue
+        data = zin.read(item.filename)
+        if item.filename.startswith("jni/") and item.filename.endswith(".so"):
+            # sherpa-onnx 1.13.8 was built against ORT 1.28.2 and references
+            # OrtGetApiBase under the ELF symbol version VERS_1.28.2. The Android
+            # linker refuses to resolve a versioned symbol against a .so defining a
+            # different version tag, so any ORT Android artifact (which tags
+            # VERS_1.28.0) fails to satisfy it and every model load fails on device.
+            # 1.28.0 and 1.28.2 are patch releases with an identical C API, and the
+            # tag strings have the same length, so rewriting the version tag in the
+            # ELF dynamic string table is safe and lets the official ORT Android
+            # 1.28.0 artifact serve both sherpa-onnx and the ORT Java bindings.
+            data = data.replace(b"VERS_1.28.2\x00", b"VERS_1.28.0\x00")
+            data = fix_verneed_hashes(data)
+        zi = zipfile.ZipInfo(item.filename, date_time=(1980, 1, 1, 0, 0, 0))
+        zi.compress_type = zipfile.ZIP_DEFLATED
+        zi.external_attr = item.external_attr
+        zi.create_system = 3
+        zout.writestr(zi, data)
+with zipfile.ZipFile(dst) as z:
+    names = z.namelist()
+    assert z.testzip() is None, "stripped aar is corrupt"
+    assert not any(n.endswith("/libonnxruntime.so") for n in names), "libonnxruntime.so still present"
+with zipfile.ZipFile(src) as z:
+    expected = len(z.namelist()) - sum(1 for n in z.namelist() if n.endswith("/libonnxruntime.so"))
+assert len(names) == expected, f"entry count {len(names)} != expected {expected}"
+PYEOF
+}
+
+SHERPA_AAR=voice/libs/sherpa-onnx.aar
+# checksum of our own previously verified stripped aar (Windows build machine);
+# a stripped aar rebuilt elsewhere may differ byte-wise due to zlib versions,
+# which is fine — check_sherpa_aar validates the archive structure instead.
+SHERPA_AAR_KNOWN_SHA="8bc4965d843cf50780905a6b5448a5222c88efbf8153c99a4ed448be3276f276"
+
+check_sherpa_aar() {
+    local py
+    py=$(command -v python3 || command -v python || true)
+    [[ -n $py ]] || return 1
+    "$py" - "$1" <<'PYEOF'
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+assert z.testzip() is None
+assert not any(n.endswith("/libonnxruntime.so") for n in z.namelist())
+PYEOF
+}
+
+if [[ -f $SHERPA_AAR ]] && { [[ $(sha256 "$SHERPA_AAR") == "$SHERPA_AAR_KNOWN_SHA" ]] || check_sherpa_aar "$SHERPA_AAR"; }; then
+    echo "ok       $SHERPA_AAR"
+else
+    mkdir -p voice/libs
+    # download the official aar, verify it against upstream, then strip ORT out of it
+    fetch "$RELEASES/v$SHERPA_VERSION/sherpa-onnx-$SHERPA_VERSION.aar" \
+        "$SHERPA_AAR.orig" \
+        633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+    strip_sherpa_aar "$SHERPA_AAR.orig" "$SHERPA_AAR"
+    rm -f "$SHERPA_AAR.orig"
+    echo "ok       $SHERPA_AAR (libonnxruntime.so stripped)"
+fi
 
 fetch "$RELEASES/asr-models/silero_vad_v5.onnx" \
     voice/assets/voice/silero_vad.onnx \

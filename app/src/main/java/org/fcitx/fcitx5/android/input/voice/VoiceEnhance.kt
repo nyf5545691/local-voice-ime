@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import android.content.Context
+import android.content.res.AssetManager
 import androidx.annotation.VisibleForTesting
 import com.k2fsa.sherpa.onnx.OfflineSpeechDenoiser
 import com.k2fsa.sherpa.onnx.OfflineSpeechDenoiserConfig
@@ -48,23 +49,36 @@ object VoiceEnhance {
     @Volatile
     private var denoiser: OfflineSpeechDenoiser? = null
 
-    private fun ensureLoaded() {
-        if (denoiser != null) return
+    /** Set once a load attempt has failed; never retried within this process. */
+    @Volatile
+    private var loadFailed = false
+
+    private fun ensureLoaded(assets: AssetManager) {
+        if (denoiser != null || loadFailed) return
         synchronized(this) {
-            if (denoiser != null) return
-            val t0 = System.currentTimeMillis()
-            denoiser = OfflineSpeechDenoiser(
-                null,
-                OfflineSpeechDenoiserConfig(
-                    OfflineSpeechDenoiserModelConfig(
-                        dpdfnet = OfflineSpeechDenoiserDpdfNetModelConfig(
-                            model = MODEL,
-                            attenuationLimitDb = 24f
+            if (denoiser != null || loadFailed) return
+            try {
+                val t0 = System.currentTimeMillis()
+                denoiser = OfflineSpeechDenoiser(
+                    assets,
+                    OfflineSpeechDenoiserConfig(
+                        OfflineSpeechDenoiserModelConfig(
+                            dpdfnet = OfflineSpeechDenoiserDpdfNetModelConfig(
+                                // read through the asset manager, like the VAD model:
+                                // sherpa validates the path with a plain file check when
+                                // the manager is null, and an asset path has no file
+                                model = MODEL,
+                                attenuationLimitDb = 24f
+                            )
                         )
                     )
                 )
-            )
-            Timber.i("Voice denoiser loaded in ${System.currentTimeMillis() - t0} ms")
+                Timber.i("Voice denoiser loaded in ${System.currentTimeMillis() - t0} ms")
+            } catch (t: Throwable) {
+                // every utterance would pay for a doomed retry; fail silent and safe
+                loadFailed = true
+                Timber.w(t, "Voice denoiser unavailable; running without it")
+            }
         }
     }
 
@@ -80,10 +94,14 @@ object VoiceEnhance {
      * The utterance as the recognizer should see it. Returns [samples] unchanged whenever
      * anything is off — a too short utterance, a failed load, a wrong output length.
      */
-    fun process(samples: FloatArray): FloatArray {
+    fun process(context: Context, samples: FloatArray): FloatArray {
         if (samples.size < FRAME * 5) return samples
         return try {
-            val clean = if (estimateSnrDb(samples) < SNR_GATE_DB) denoise(samples) else samples
+            val clean = if (estimateSnrDb(samples) < SNR_GATE_DB) {
+                denoise(context.applicationContext.assets, samples)
+            } else {
+                samples
+            }
             normalizeQuietness(clean)
         } catch (t: Throwable) {
             Timber.w(t, "Voice conditioning failed; using raw audio")
@@ -91,8 +109,8 @@ object VoiceEnhance {
         }
     }
 
-    private fun denoise(samples: FloatArray): FloatArray {
-        ensureLoaded()
+    private fun denoise(assets: AssetManager, samples: FloatArray): FloatArray {
+        ensureLoaded(assets)
         val d = denoiser ?: return samples
         val out = d.run(samples, VoiceEngine.SAMPLE_RATE)
         return if (out.sampleRate == VoiceEngine.SAMPLE_RATE && out.samples.size == samples.size) {

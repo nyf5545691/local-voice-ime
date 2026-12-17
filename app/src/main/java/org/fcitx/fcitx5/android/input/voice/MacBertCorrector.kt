@@ -63,6 +63,15 @@ object MacBertCorrector {
 
     private val env: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
 
+    /**
+     * Set when the ORT Java bindings cannot load at all (e.g. the native library on
+     * device does not export what libonnxruntime4j_jni.so imports). Every utterance
+     * would otherwise pay a doomed dlopen retry; fail fast and safe until the
+     * process restarts.
+     */
+    @Volatile
+    private var bindingsBroken = false
+
     /** The model only runs when it was downloaded and the user kept it enabled. */
     fun isActive(context: Context) =
         AppPrefs.getInstance().voiceInput.voiceAiCorrect.getValue() &&
@@ -93,6 +102,7 @@ object MacBertCorrector {
     /** Synchronous variant for callers that already sit on their own worker thread. */
     fun correctBlocking(context: Context, text: String): String {
         if (text.length < 2 || !isActive(context)) return text
+        if (bindingsBroken) return text
         return try {
             val dir = VoiceModels.dir(context, VoiceModels.MacBert)
             ensureLoaded(dir, context)
@@ -105,6 +115,8 @@ object MacBertCorrector {
             }
             out.toString()
         } catch (t: Throwable) {
+            // a broken native binding never heals mid-process; stop paying for it
+            if (t is UnsatisfiedLinkError || t is NoClassDefFoundError) bindingsBroken = true
             Timber.w(t, "MacBERT correction failed; keeping recognized text")
             text
         }

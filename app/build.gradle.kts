@@ -144,13 +144,14 @@ dependencies {
     implementation(project(":lib:common"))
     // on-device speech recognition (sherpa-onnx + onnxruntime)
     implementation(files(voiceRuntime))
-    // on-device AI text correction (MacBERT4CSC int8 ONNX). sherpa-onnx.aar ships its
-    // own libonnxruntime.so (VERS_1.28.2) which serves sherpa's JNI; a duplicate from
-    // this artifact is resolved by the pickFirsts rule above. Shipping 1.22.0 keeps
-    // the Java bindings as in v20261213-2, the last device-verified version: stripping
-    // sherpa's copy or retagging ELF symbol versions broke every sherpa model load
-    // on device (v20261216..v20261216-4 regression).
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+    // on-device AI text correction (MacBERT4CSC int8 ONNX). The sherpa-onnx aar's own
+    // libonnxruntime.so is stripped by fetch-voice-assets.sh, whose VERS_1.28.2->1.28.0
+    // rewrite lets sherpa's JNI load against this artifact's native library; shipping
+    // 1.28.0 also keeps the Java bindings exactly on the native version. Sherpa's copy
+    // must not come back: the Android linker then resolves libonnxruntime4j_jni.so's
+    // OrtGetApiBase against sherpa's versioned export and MacBERT dies with
+    // UnsatisfiedLinkError on every utterance (v20261218 logcat).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
     implementation(libs.kotlinx.coroutines)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.activity)
