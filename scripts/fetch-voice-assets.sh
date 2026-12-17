@@ -66,8 +66,90 @@ strip_sherpa_aar() {
         return 1
     fi
     "$py" - "$1" "$2" <<'PYEOF'
-import sys, zipfile
+import struct, sys, zipfile
+
 src, dst = sys.argv[1], sys.argv[2]
+
+def elf_hash(name: bytes) -> int:
+    # the standard SysV ELF hash function used in .gnu.version_r/.gnu.version_d
+    h = 0
+    for c in name:
+        h = (h << 4) + c
+        g = h & 0xF0000000
+        if g:
+            h ^= g >> 24
+        h &= ~g & 0xFFFFFFFF
+    return h
+
+def fix_verneed_hashes(data: bytes) -> bytes:
+    # The version-tag rewrite below changes strings in .dynstr; the Vernaux
+    # entries in .gnu.version_r cache an ELF hash of those strings, and a
+    # strict linker rejects the whole .so when name and hash disagree
+    # (this is what still broke model loading on device in v20261216-2/-3).
+    # Recompute vna_hash for every Vernaux entry from the (rewritten) names.
+    # Handles both ELF32 (armeabi-v7a) and ELF64 (arm64-v8a / x86_64) layouts.
+    if data[:4] != b"\x7fELF":
+        return data
+    ei_class = data[4]
+    if ei_class == 2:  # ELF64: little-endian
+        e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
+        e_shentsize = struct.unpack_from("<H", data, 0x3A)[0]
+        e_shnum = struct.unpack_from("<H", data, 0x3C)[0]
+        e_shstrndx = struct.unpack_from("<H", data, 0x3E)[0]
+
+        def sec(i):
+            o = e_shoff + i * e_shentsize
+            _, typ, _, _, off, size = struct.unpack_from("<IIQQQQ", data, o)
+            return typ, off, size
+    elif ei_class == 1:  # ELF32
+        e_shoff = struct.unpack_from("<I", data, 0x20)[0]
+        e_shentsize = struct.unpack_from("<H", data, 0x2E)[0]
+        e_shnum = struct.unpack_from("<H", data, 0x30)[0]
+        e_shstrndx = struct.unpack_from("<H", data, 0x32)[0]
+
+        def sec(i):
+            o = e_shoff + i * e_shentsize
+            _, typ, _, _, off, size = struct.unpack_from("<IIIIII", data, o)
+            return typ, off, size
+    else:
+        return data
+
+    stro = sec(e_shstrndx)[1]
+
+    def secname(noff):
+        end = data.index(b"\0", stro + noff)
+        return data[stro + noff:end].decode()
+
+    named = {}
+    for i in range(e_shnum):
+        named[secname(struct.unpack_from("<I", data, e_shoff + i * e_shentsize)[0])] = sec(i)
+    if ".gnu.version_r" not in named or ".dynstr" not in named:
+        return data
+    _, vr_off, vr_size = named[".gnu.version_r"]
+    _, ds_off, ds_size = named[".dynstr"]
+
+    def readstr(off):
+        end = data.index(b"\0", ds_off + off)
+        return data[ds_off + off:end]
+
+    out = bytearray(data)
+    pos = vr_off
+    while pos < vr_off + vr_size:
+        _, vn_cnt, _, vn_aux, vn_next = struct.unpack_from("<HHIII", data, pos)
+        aux = pos + vn_aux
+        for _ in range(vn_cnt):
+            vna_hash, _, _, vna_name, vna_next = struct.unpack_from("<IHHII", data, aux)
+            correct = elf_hash(readstr(vna_name))
+            if correct != vna_hash:
+                struct.pack_into("<I", out, aux, correct)
+            if vna_next == 0:
+                break
+            aux += vna_next
+        if vn_next == 0:
+            break
+        pos += vn_next
+    return bytes(out)
+
 with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
     for item in zin.infolist():
         if item.filename.startswith("jni/") and item.filename.endswith("/libonnxruntime.so"):
@@ -84,6 +166,7 @@ with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED
             # ELF dynamic string table is safe and lets the official ORT Android
             # 1.28.0 artifact serve both sherpa-onnx and the ORT Java bindings.
             data = data.replace(b"VERS_1.28.2\x00", b"VERS_1.28.0\x00")
+            data = fix_verneed_hashes(data)
         zi = zipfile.ZipInfo(item.filename, date_time=(1980, 1, 1, 0, 0, 0))
         zi.compress_type = zipfile.ZIP_DEFLATED
         zi.external_attr = item.external_attr
@@ -103,7 +186,7 @@ SHERPA_AAR=voice/libs/sherpa-onnx.aar
 # checksum of our own previously verified stripped aar (Windows build machine);
 # a stripped aar rebuilt elsewhere may differ byte-wise due to zlib versions,
 # which is fine — check_sherpa_aar validates the archive structure instead.
-SHERPA_AAR_KNOWN_SHA="f0f98844220f5f3050987a33f3295c3c0cdb0ef06084a78fcdefa04ac89da26c"
+SHERPA_AAR_KNOWN_SHA="8bc4965d843cf50780905a6b5448a5222c88efbf8153c99a4ed448be3276f276"
 
 check_sherpa_aar() {
     local py
