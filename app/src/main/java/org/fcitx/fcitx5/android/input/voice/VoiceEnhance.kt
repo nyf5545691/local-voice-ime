@@ -113,12 +113,24 @@ object VoiceEnhance {
         ensureLoaded(assets)
         val d = denoiser ?: return samples
         val out = d.run(samples, VoiceEngine.SAMPLE_RATE)
-        return if (out.sampleRate == VoiceEngine.SAMPLE_RATE && out.samples.size == samples.size) {
-            out.samples
-        } else {
-            Timber.w("Voice denoiser returned ${out.samples.size}/${samples.size} samples; using raw audio")
-            samples
+        if (out.sampleRate != VoiceEngine.SAMPLE_RATE) {
+            Timber.w("Voice denoiser returned sample rate ${out.sampleRate}; using raw audio")
+            return samples
         }
+        // DPDFNet2 trims a few tail samples (model window remainder, 32-128 frames on
+        // device): accept any close output and restore the input length by padding with
+        // the last denoised sample. Demanding exact equality discarded every result.
+        val delta = samples.size - out.samples.size
+        if (out.samples.isEmpty() || abs(delta) > samples.size / 4 || abs(delta) > 512) {
+            Timber.w("Voice denoiser returned ${out.samples.size}/${samples.size} samples; using raw audio")
+            return samples
+        }
+        if (delta == 0) return out.samples
+        val padded = FloatArray(samples.size)
+        System.arraycopy(out.samples, 0, padded, 0, out.samples.size)
+        val last = out.samples[out.samples.size - 1]
+        for (i in out.samples.size until samples.size) padded[i] = last
+        return padded
     }
 
     /**
