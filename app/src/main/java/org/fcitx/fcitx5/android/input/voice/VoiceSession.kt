@@ -187,7 +187,8 @@ class VoiceSession(
         slowestDecodeMs = maxOf(slowestDecodeMs, SystemClock.elapsedRealtime() - t0)
         val prefs = org.fcitx.fcitx5.android.data.prefs.AppPrefs.getInstance().voiceInput
         val base = if (prefs.voiceCorrect.getValue()) TextCorrector.correct(text) else text
-        return MacBertCorrector.maybeCorrect(context, base)
+        val corrected = MacBertCorrector.maybeCorrect(context, base)
+        return VoicePunctuation.maybeAdd(context, corrected)
     }
 
     /**

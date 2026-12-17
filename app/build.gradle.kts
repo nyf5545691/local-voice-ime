@@ -99,6 +99,7 @@ tasks.named("preBuild") {
         check(
             voiceRuntime.exists() &&
                 voiceDir.resolve("assets/voice/silero_vad.onnx").exists() &&
+                voiceDir.resolve("assets/voice/dpdfnet2.onnx").exists() &&
                 voiceDir.resolve("assets/voice/sense-voice/model.int8.onnx").exists() &&
                 voiceDir.resolve("assets/voice/sense-voice/tokens.txt").exists()
         ) {

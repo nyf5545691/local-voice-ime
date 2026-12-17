@@ -145,7 +145,9 @@ object VoiceRefiner {
             val t0 = SystemClock.elapsedRealtime()
             val stream = r.createStream()
             val text = try {
-                stream.acceptWaveform(samples, VoiceEngine.SAMPLE_RATE)
+                // the same conditioning the fast model saw, so both models judge the
+                // same audio; fails safe: any problem here returns the raw samples
+                stream.acceptWaveform(VoiceEnhance.process(samples), VoiceEngine.SAMPLE_RATE)
                 r.decode(stream)
                 r.getResult(stream).text
             } finally {

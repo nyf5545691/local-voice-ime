@@ -359,6 +359,8 @@
         <string name="voice_ai_correct_summary">用本地 MacBERT 模型結合整句上下文二次糾正同音錯詞。需先在模型列表下載「MacBERT 智能精修模型」。</string>
         <string name="voice_model_macbert">MacBERT 智能精修模型</string>
         <string name="voice_model_macbert_summary">約 100 MB 的端側 AI 模型,讀懂整句再改字,糾正規則表覆蓋不到的同音錯誤</string>
+        <string name="voice_model_punct">自動標點</string>
+        <string name="voice_model_punct_summary">約 75 MB 的端側標點模型,為識別結果中缺失標點的句子自動補全逗號、句號等標點</string>
         <string name="voice_tuned">使用微調模型</string>
     <string name="voice_tuned_summary">用微調模型代替標準模型辨識語音。</string>
     <string name="voice_privacy_title">辨識在本機完成</string>

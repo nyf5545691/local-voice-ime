@@ -366,6 +366,8 @@
         <string name="voice_ai_correct_summary">Second pass with the local MacBERT model: rewrite homophone mistakes from the whole sentence. Needs the MacBERT model downloaded first.</string>
         <string name="voice_model_macbert">MacBERT refine model</string>
         <string name="voice_model_macbert_summary">~100 MB on-device AI model; fixes wrong characters rule tables miss, by reading the whole sentence</string>
+        <string name="voice_model_punct">Auto punctuation</string>
+        <string name="voice_model_punct_summary">~75 MB on-device model; adds missing commas and full stops to recognized text</string>
         <string name="voice_tuned">Use the fine-tuned model</string>
     <string name="voice_tuned_summary">Recognize speech with the fine-tuned model instead of the standard one.</string>
     <string name="voice_privacy_title">Recognition runs on this phone</string>

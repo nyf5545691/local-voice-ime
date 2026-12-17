@@ -68,6 +68,16 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().v
             R.string.voice_model_macbert, R.string.voice_model_macbert_summary,
             R.string.voice_model_delete_title, R.string.voice_model_delete_message,
             { VoiceModels.delete(it, VoiceModels.MacBert) }
+        ),
+        Entry(
+            { VoiceModels.Punct },
+            R.string.voice_model_punct, R.string.voice_model_punct_summary,
+            R.string.voice_model_delete_title, R.string.voice_model_delete_message,
+            {
+                // a deleted model must not stay loaded in the background
+                VoicePunctuation.release()
+                VoiceModels.delete(it, VoiceModels.Punct)
+            }
         )
     )
 

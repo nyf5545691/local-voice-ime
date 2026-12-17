@@ -211,9 +211,12 @@ object VoiceEngine {
         val r = recognizer ?: throw VoiceException(VoiceException.Kind.ModelLoadFailed)
         touch()
         val t0 = SystemClock.elapsedRealtime()
+        // denoise noisy audio and lift quiet speech before the models see it;
+        // fails safe: any problem here returns the raw samples
+        val conditioned = VoiceEnhance.process(samples)
         val stream = r.createStream()
         val text = try {
-            stream.acceptWaveform(samples, SAMPLE_RATE)
+            stream.acceptWaveform(conditioned, SAMPLE_RATE)
             r.decode(stream)
             r.getResult(stream).text
         } finally {

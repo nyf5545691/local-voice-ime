@@ -16,7 +16,8 @@ column for components whose license markings need care.
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) — speech inference runtime (Apache-2.0 AAR, also used for VAD) | Xiaomi Corporation / k2-fsa contributors | 1.13.8 | Apache-2.0 | contains [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT) |
 | [Silero VAD](https://github.com/snakers4/silero-vad) v5 — voice activity detection model | Silero Team | v5 | MIT | |
 | [SenseVoice Small](https://github.com/FunAudioLLM/SenseVoice) (int8, 2024-07-17) — speech recognition model, **bundled** | FunAudioLLM, Alibaba Group | 2024-07-17 | Apache-2.0, MIT | see [License notes for SenseVoice](#license-notes-for-sensevoice) |
-| [MacBERT4CSC](https://huggingface.co/shibing624/macbert4csc-base-chinese) (int8 ONNX) — optional whole-sentence AI correction model | shibing624 (model), Xenova (ONNX export) | 2024-01 | Apache-2.0 | download from the project's own station |
+| [MacBERT4CSC](https://huggingface.co/shibing624/macbert4csc-base-chinese) (int8 ONNX) — optional whole-sentence AI correction model | shibing624 (model), Xenova (ONNX export) | 2024-01 | Apache-2.0 | [ModelScope `Xenova/macbert4csc-base-chinese`](https://www.modelscope.cn/models/Xenova/macbert4csc-base-chinese) |
+| [DPDFNet2](https://github.com/Xiaobin-Rong/dpdfnet) — speech enhancement (denoising) model, **bundled** | Xiaobin Rong | 2025 | Apache-2.0 | [sherpa-onnx release `speech-enhancement-models`](https://github.com/k2-fsa/sherpa-onnx/releases/tag/speech-enhancement-models) |
 | [jieba word list](https://github.com/fxsjy/jieba) — two-character word subset used as the AI-correction gate dictionary, **bundled** | Sun Junyi | dict.txt | MIT | |
 | [ONNX Runtime (Android Java API)](https://github.com/microsoft/onnxruntime) — inference runtime for the AI correction model | Microsoft | 1.22.0 | MIT | its `libonnxruntime.so` also serves sherpa-onnx |
 
@@ -72,6 +73,7 @@ used the "keyboard voice" glyph from
 |---|---|---|---|
 | [SenseVoice Small, fine-tuned](https://github.com/Lewin671/sensevoice-finetune) (int8, 2026-10-09) | FunAudioLLM, Alibaba Group; fine-tuned by the Local Voice IME contributors | Apache-2.0 | [GitHub release `model-20261009`](https://github.com/Lewin671/sensevoice-finetune/releases/tag/model-20261009) |
 | [FireRedASR2](https://github.com/FireRedTeam/FireRedASR2S) AED (int8) — optional refinement model | FireRedTeam | Apache-2.0 | [ModelScope `csukuangfj/FireRedASR2-AED-onnx`](https://www.modelscope.cn/models/csukuangfj/FireRedASR2-AED-onnx) |
+| [CT-Transformer](https://www.modelscope.cn/models/iic/speech_ct_transformer_zh-cn-wenchun) punctuation (int8) — optional auto-punctuation model | iic/ModelScope (model), k2-fsa (ONNX export) | 2024-04 | Apache-2.0 | [ModelScope `ranger810/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8`](https://www.modelscope.cn/models/ranger810/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8) (same bytes as the [official sherpa-onnx release](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)) |
 
 ## License notes for SenseVoice
 

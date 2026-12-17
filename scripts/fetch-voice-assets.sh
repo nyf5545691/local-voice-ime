@@ -3,6 +3,9 @@
 #
 #   voice/libs/sherpa-onnx.aar                 inference runtime (sherpa-onnx + onnxruntime)
 #   voice/assets/voice/silero_vad.onnx         voice activity detection model
+#   voice/assets/voice/dpdfnet2.onnx           speech enhancement (denoising) model
+#                                              (DPDFNet2, ~10 MB, Apache-2.0), bundled into
+#                                              the APK; used by VoiceEnhance before recognition
 #   voice/assets/voice/sense-voice/            speech recognition model (SenseVoice Small,
 #                                              int8, 240 MB), bundled into the APK
 #   voice/test-wavs/                           sample recordings for the end-to-end test
@@ -216,6 +219,12 @@ fi
 fetch "$RELEASES/asr-models/silero_vad_v5.onnx" \
     voice/assets/voice/silero_vad.onnx \
     6b99cbfd39246b6706f98ec13c7c50c6b299181f2474fa05cbc8046acc274396
+
+# the speech-enhancement model of VoiceEnhance, from sherpa-onnx's speech-enhancement-models
+# release (upstream DPDFNet2, Apache-2.0)
+fetch "$RELEASES/speech-enhancement-models/dpdfnet2.onnx" \
+    voice/assets/voice/dpdfnet2.onnx \
+    ce35d6025fc71df0ef10d1540e1b7916837bbfe5f6896deb744508d2cad487a9
 
 # ---- the bundled recognition model (and, with it, the sample recordings)
 model_dir=voice/assets/voice/sense-voice

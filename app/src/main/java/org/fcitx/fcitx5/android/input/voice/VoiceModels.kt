@@ -140,6 +140,27 @@ object VoiceModels {
         )
     )
 
+    /**
+     * CT-Transformer punctuation, int8 ONNX (~75 MB): adds sentence and clause marks to
+     * recognized text that has none ([VoicePunctuation]). The files are byte-for-byte the
+     * ones of sherpa-onnx's `sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12`
+     * model.int8.onnx; two independent ModelScope mirrors of the official release agree on
+     * the SHA-256, and the vocab is read from the model's metadata, so one file is all there
+     * is.
+     */
+    val Punct = VoiceModel(
+        id = "punct-ct-transformer-zh-en",
+        name = "自动标点",
+        host = "www.modelscope.cn",
+        baseUrl = "/models/ranger810/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8/resolve/master/",
+        files = listOf(
+            VoiceModel.File(
+                "model.int8.onnx", 75519198,
+                "65a3fb9f5ad7bfb96bf69e0dc4481df97f6ee60513c1d94ce981ba6effd524b1"
+            )
+        )
+    )
+
     /** The models the user can download; the built-in [SenseVoice] is not among them. */
     val all = listOf(SenseVoiceTuned.model(), FireRedAsr2)
 
