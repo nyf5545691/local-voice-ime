@@ -9,8 +9,8 @@ USER = "root"
 PASSWORD = os.environ["IME_SSH_PASSWORD"]
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APK = os.path.abspath(r"app/build/outputs/apk/release\io.github.lewin671.localvoiceime-9a13d0a3-arm64-v8a-release.apk")
-REMOTE = "/var/www/download/apk/yifuIME-v20261216-4.apk"
+APK = os.path.abspath(r"app/build/outputs/apk/release\io.github.lewin671.localvoiceime-ea45b9e3-arm64-v8a-release.apk")
+REMOTE = "/var/www/download/apk/yifuIME-v20261218.apk"
 
 cli = paramiko.SSHClient()
 cli.set_missing_host_key_policy(paramiko.AutoAddPolicy())
