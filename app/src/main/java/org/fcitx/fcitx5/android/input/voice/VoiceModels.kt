@@ -25,14 +25,15 @@ class VoiceModel(
     /** Set for a model that ships in the APK: the assets directory its files are read from. */
     val assetDir: String? = null
 ) {
-    class File(val name: String, val size: Long, val sha256: String)
+    /** On disk [name]; fetched from [path] when the host lays the file out differently. */
+    class File(val name: String, val size: Long, val sha256: String, val path: String = name)
 
     val size = files.sumOf { it.size }
 
     /** Whether this model is part of the APK rather than downloaded. */
     val bundled get() = assetDir != null
 
-    fun url(file: File) = URL("https://$host$baseUrl${file.name}")
+    fun url(file: File) = URL("https://$host$baseUrl${file.path}")
 }
 
 /**
@@ -118,17 +119,19 @@ object VoiceModels {
      * mistakes from the whole-sentence context ([MacBertCorrector]), beyond what the
      * rule table of [TextCorrector] can cover. Exported from
      * https://huggingface.co/shibing624/macbert4csc-base-chinese (Apache-2.0) by
-     * Xenova, mirrored on our own download station.
+     * Xenova; the files are byte-for-byte the ones of its ModelScope mirror
+     * (verified by SHA-256), which reaches mainland China at full speed.
      */
     val MacBert = VoiceModel(
         id = "macbert4csc-int8",
         name = "MacBERT 智能精修",
-        host = "file.newyifu.com",
-        baseUrl = "/models/",
+        host = "www.modelscope.cn",
+        baseUrl = "/models/Xenova/macbert4csc-base-chinese/resolve/master/",
         files = listOf(
             VoiceModel.File(
                 "model_int8.onnx", 103126077,
-                "11fd06011b1381bcb2f5ac1cd9c208d502ce652876c79c2903bcd786e0bfb97b"
+                "11fd06011b1381bcb2f5ac1cd9c208d502ce652876c79c2903bcd786e0bfb97b",
+                path = "onnx/model_int8.onnx"
             ),
             VoiceModel.File(
                 "vocab.txt", 109540,

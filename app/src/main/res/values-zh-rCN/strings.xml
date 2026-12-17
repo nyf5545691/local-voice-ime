@@ -404,7 +404,7 @@
     <string name="voice_model_standard">标准</string>
     <string name="voice_model_standard_summary">语音输入必需。边说边出字，自带标点和数字格式。</string>
     <string name="voice_model_builtin_summary">应用自带，无需下载（%s）。</string>
-    <string name="voice_model_accurate">高精度</string>
+    <string name="voice_model_accurate">高精度 ⭐ 推荐</string>
     <string name="voice_model_accurate_summary">每句话上屏后再复核一遍，原地纠正听错的字词，错误大约减半。语音输入时约占用 1.5 GB 内存。</string>
     <string name="voice_model_tuned">微调版（示例）</string>
     <string name="voice_model_tuned_summary">在标准模型基础上，用一个人的语音输入继续训练而成（普通话夹英文技术词）。它更熟悉那位说话人的用词，对你未必更准；用来展示拿自己的录音训练能得到什么。启用后代替标准模型。</string>
