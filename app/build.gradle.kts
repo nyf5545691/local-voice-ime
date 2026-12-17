@@ -66,8 +66,8 @@ android {
 
     packaging {
         jniLibs {
-            // sherpa-onnx.aar no longer ships libonnxruntime.so (stripped); keep the
-            // belt-and-braces rule in case a dependency resurrects a second copy
+            // both sherpa-onnx.aar and onnxruntime-android ship libonnxruntime.so;
+            // pickFirsts keeps one copy (as in v20261213-2, device-verified)
             pickFirsts += "**/libonnxruntime.so"
         }
     }
@@ -144,13 +144,13 @@ dependencies {
     implementation(project(":lib:common"))
     // on-device speech recognition (sherpa-onnx + onnxruntime)
     implementation(files(voiceRuntime))
-    // on-device AI text correction (MacBERT4CSC int8 ONNX); its libonnxruntime.so also
-    // serves sherpa-onnx. Version MUST match sherpa-onnx's ORT build (1.28.x): sherpa's
-    // JNI/C-API reference OrtGetApiBase under an ELF symbol version (VERS_1.28.2, patched
-    // to VERS_1.28.0 by fetch-voice-assets.sh), and the Android linker refuses to resolve
-    // a versioned symbol against a .so that defines a different version tag - a 1.22.0
-    // provider made every sherpa model load fail on device (v20261216 regression).
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
+    // on-device AI text correction (MacBERT4CSC int8 ONNX). sherpa-onnx.aar ships its
+    // own libonnxruntime.so (VERS_1.28.2) which serves sherpa's JNI; a duplicate from
+    // this artifact is resolved by the pickFirsts rule above. Shipping 1.22.0 keeps
+    // the Java bindings as in v20261213-2, the last device-verified version: stripping
+    // sherpa's copy or retagging ELF symbol versions broke every sherpa model load
+    // on device (v20261216..v20261216-4 regression).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     implementation(libs.kotlinx.coroutines)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.activity)
