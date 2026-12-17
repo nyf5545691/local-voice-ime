@@ -33,3 +33,10 @@
 
 # sherpa-onnx: config classes and results are accessed by name from JNI
 -keep class com.k2fsa.sherpa.onnx.** { *; }
+
+# onnxruntime-android: the AAR ships no consumer rules, and the private
+# constructors/fields of ai.onnxruntime.* are invoked directly by the native
+# libonnxruntime4j_jni.so (convertToTensorInfo etc.). R8 class merging rewrote
+# TensorInfo's constructor signature -> JNI NewObject got mid == null ->
+# SIGABRT on the voice-macbert thread (v20261218 logcat). Keep everything.
+-keep class ai.onnxruntime.** { *; }
