@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.voice
 
 import android.content.Context
+import android.content.res.AssetManager
 import android.os.SystemClock
 import com.k2fsa.sherpa.onnx.HomophoneReplacerConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
@@ -111,26 +112,46 @@ object VoiceEngine {
     }
 
     /**
-     * Extract the bundled homophone-replacer files to private storage and
-     * return their config. Absolute file paths work regardless of whether the
-     * active model is bundled (assets) or downloaded (files dir).
+     * Return the homophone-replacer config, addressing its files the way sherpa-onnx
+     * expects for the active recognizer: through the asset manager for a bundled model,
+     * as absolute paths (extracted to private storage) for a downloaded one. Sherpa-onnx
+     * aborts the whole process when ReadFile is handed an absolute path while an asset
+     * manager is set (k2-fsa/sherpa-onnx#2562) — mixing the two is what crashed
+     * v20261216-4 on device the moment the recognizer was constructed.
      */
-    private fun homophoneReplacerConfig(context: Context): HomophoneReplacerConfig {
+    private fun homophoneReplacerConfig(
+        context: Context,
+        assets: AssetManager?
+    ): HomophoneReplacerConfig {
+        if (assets != null) {
+            return try {
+                for (name in listOf("lexicon.txt", "replace.fst")) {
+                    assets.open("voice/hr/$name").use { /* existence check */ }
+                }
+                HomophoneReplacerConfig(
+                    lexicon = "voice/hr/lexicon.txt",
+                    ruleFsts = "voice/hr/replace.fst"
+                )
+            } catch (e: Throwable) {
+                Timber.w(e, "homophone replacer assets unavailable; running without it")
+                HomophoneReplacerConfig()
+            }
+        }
         val outDir = File(context.filesDir, "voice/hr")
         val names = listOf("lexicon.txt", "replace.fst")
         try {
             outDir.mkdirs()
-            val assets = context.applicationContext.assets
+            val appAssets = context.applicationContext.assets
             for (name in names) {
                 val out = File(outDir, name)
                 var stale = !out.exists()
                 if (!stale) {
-                    assets.open("voice/hr/$name").use { input ->
+                    appAssets.open("voice/hr/$name").use { input ->
                         stale = input.available().toLong() != out.length()
                     }
                 }
                 if (stale) {
-                    assets.open("voice/hr/$name").use { input ->
+                    appAssets.open("voice/hr/$name").use { input ->
                         out.outputStream().use { output -> input.copyTo(output) }
                     }
                 }
@@ -173,7 +194,7 @@ object VoiceEngine {
             ),
             // homophone replacer: pronunciation -> word forcing at decode time,
             // catches every homophone spelling of the curated safe words
-            hr = homophoneReplacerConfig(context)
+            hr = homophoneReplacerConfig(context, assets)
         )
         // the homophone replacer must never take recognition down with it: if the
         // replacer's lexicon or rule fst upsets sherpa's loader, retry without it and
